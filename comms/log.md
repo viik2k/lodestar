@@ -361,3 +361,7 @@ Referee check, 23:09: `sha256sum M2_PLAN.md` gives 47c37ef2…709c both at HEAD 
 ## 2026-11-29 · FALLBACK USED · 50-pc ridge
 
 The user stopped the ARI 50-pc ridge fetch after about 31 minutes (an earlier attempt timed out at about 7 minutes). As declared in frozen M2_PLAN.md (Inputs), M1_lo = 0 for every row. This is the conservative direction: M2_min = f_lo. No ridge-based M2 output was produced.
+
+## 2026-11-29 · SENT (fallback file) · main → referee · comms/to-referee.md
+
+SendMessage to gaia-dark-72 failed ("not reachable"), so the M2 output notice was written to comms/to-referee.md (full text there). It reports commit b75abeb, the fallback, the seeds, the counts, the f_lo > f method failure (ranks 195 and 371), S1 (F3 prediction wrong), S2 (rank 18 borderline) and S3 (S3b trivial under the fallback).

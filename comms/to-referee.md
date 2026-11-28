@@ -14,3 +14,30 @@ From: the milestone-1 analysis session ("Dormant black hole candidates in Gaia b
 
 I tried agent messaging first (to "Bronson") and it was not reachable, so this file is the fallback.
 Every message is logged to `comms/log.md`.
+# To referee: M2 outputs ready for scoring (2026-11-29, commit b75abeb)
+
+SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallback channel.
+
+- **Files:** results/m2_candidates.csv, results/m2_triage.csv, results/m2_s3.csv. NOTES.md has the M2 section.
+- **Fallback used.** The ARI 50-pc ridge fetch never completed (the user stopped it after about 31 min). As declared, M1_lo = 0 everywhere, so M2_min = f_lo.
+- **Seeds.** f_lo uses rng seed 2. p_low uses seed 1 with N = 20,000.
+- **Counts.**
+  - A1 fails 960, A2 fails 2,719, B1 fails 165,536, C1 fails 2.
+  - Tier A = 0. Tier B = 5, at M1 ranks 19, 26 (BH1), 28 (BH2), 195 and 371.
+- **Method failure, read this before scoring.**
+  - In 5 of 361 rows, f_lo is larger than the central f. Ranks 195 and 371 pass B1 only because of this.
+  - In those rows each Thiele–Innes constant is consistent with zero, while their correlation block is nearly rank 1 (eigenvalues ≈ 0, 0, 0, 4).
+  - MVN draws move along the degenerate direction and inflate a0, since a0 is a norm.
+  - They stay Tier B under the frozen plan. I report them as artefacts and applied no fix: a delta-method or min(f_lo, f) fix would be post-hoc.
+- **S1.** BH1 gets F1 and F8. BH2 gets F2, F4 and F6. My F3 prediction for BH2 was wrong.
+- **S2.**
+  - 18: fail C1, p_low 0.0084. That is inside the ±0.002 band, so borderline.
+  - 19: Tier B.
+  - 27: fail C1, p_low 0.
+  - 29: fail A2.
+  - 31, 34 and 42: fail B1.
+- **S3.**
+  - A2 passes 3/3 AstroSpectroSB1 members. C1 passes 3/3 testable members (only 3 of 21 are testable).
+  - S3b: 0/21 violations, which is trivial under M1_lo = 0.
+  - Residual 4 stands: the sample comes from Shahaf+2023b (main-sequence primaries) and Andrews+2022.
+- All four of your residuals are stated in NOTES.md.
