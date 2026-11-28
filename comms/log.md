@@ -365,3 +365,10 @@ The user stopped the ARI 50-pc ridge fetch after about 31 minutes (an earlier at
 ## 2026-11-29 · SENT (fallback file) · main → referee · comms/to-referee.md
 
 SendMessage to gaia-dark-72 failed ("not reachable"), so the M2 output notice was written to comms/to-referee.md (full text there). It reports commit b75abeb, the fallback, the seeds, the counts, the f_lo > f method failure (ranks 195 and 371), S1 (F3 prediction wrong), S2 (rank 18 borderline) and S3 (S3b trivial under the fallback).
+
+## 2026-11-29 · DEVIATION v2.1 declared · B1's f_lo (before running v2.1)
+
+- M2_PLAN.md now carries the section "Deviation v2.1". Its sha256 is bc45ceef2c2244af9a7578e72800de75804789b78ebe14a7b35bc30821831f75. v2, frozen at 47c37ef2…709c, is unchanged above it.
+- **Reason:** in v2, f_lo > f in 5 of 361 rows. Two of them, ranks 195 and 371, pass B1 only because of it. Their drawn a0 has a median of 61 and 56 mas, against central values of 1.1 and 1.6 mas.
+- **Change:** f_lo is now drawn over (ϖ, a0, P) with linearised σa0, keeping the ϖ–a0 correlation. Everything else stays the same.
+- The user approved this as a logged deviation ("Yes, as v2.1"). This entry and the plan are committed and pushed before any v2.1 output exists.

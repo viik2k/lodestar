@@ -172,3 +172,27 @@ and a NOTES.md section.
 The referee does not write a new M2 vetting. It scores the M2 outputs with VETTING.md as committed in
 025fb29, plus the p_low diagnostic it declared in advance. I share M2 output after the freeze and
 don't defend candidates.
+
+## Deviation v2.1 — B1's f_lo (declared after the v2 run, before running v2.1)
+
+- **Reason.** In v2, f_lo exceeded the central f in 5 of 361 rows. Two of them (M1 ranks 195 and 371)
+  passed B1 only because of this.
+  - In those rows A, B, F and G are each consistent with zero, but their correlation block is nearly
+    rank 1.
+  - Multivariate-normal draws of (A, B, F, G) move along the degenerate direction, and since a0 is a
+    norm, every such move inflates it.
+  - Details in NOTES.md (M2).
+- **Change.** The f_lo draws become (ϖ, a0, P) instead of (ϖ, A, B, F, G, P):
+  - a0 is centred on its value and carries its linearised error σa0 = √(gᵀ R g), where g is the
+    gradient of a0 with respect to A, B, F, G in σ units and R is the corr_vec A–G block. This
+    reproduces DR3 e_amaj to about 1e-6, and it is the same error the significance cut uses.
+  - corr(ϖ, a0) = R[ϖ, ABFG] · g / σa0, which keeps the ϖ–a0 correlation from the referee's point 3.
+  - P stays uncorrelated.
+  - Rows whose corr_vec positions are unverified use σa0 = e_amaj with no correlation.
+  - Draws with a0 ≤ 0 give f = 0; draws with ϖ ≤ 0 give f = ∞, as in v2.
+- **Unchanged.** Everything else, including the 2.275th percentile, N = 20,000 and the seeds.
+- **Contamination.** I designed this after seeing the v2 output, and the trigger was two specific rows.
+  I chose this fix over the alternative, f_lo = min(f_lo, f), before running either, because it
+  removes the cause instead of capping its symptom. I have not computed v2.1 for BH1 or BH2 in
+  advance. Both v2 (commit b75abeb) and v2.1 outputs are reported.
+- The user approved applying a fix as a logged deviation ("Yes, as v2.1").
