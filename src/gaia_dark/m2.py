@@ -22,31 +22,34 @@ CORR_POS = {"parallax": 2, "A": 5, "B": 6, "F": 7, "G": 8}
 REFUTED_M1_RANKS = [18, 19, 27, 29, 31, 34, 42]
 
 
-def _tap(query: str) -> pd.DataFrame:
-    res = TapPlus(url=TAP, verbose=False).launch_job_async(query).get_results()
+def _tap(query: str, sync: bool = False) -> pd.DataFrame:
+    tap = TapPlus(url=TAP, verbose=False)
+    res = (tap.launch_job(query) if sync else tap.launch_job_async(query)).get_results()
     if "corr_vec" in res.colnames:
         cv = np.ma.filled(np.asarray(res["corr_vec"], dtype=float), np.nan)
         res.remove_column("corr_vec")
         out = res.to_pandas()
-        out["corr_vec"] = [" ".join(f"{x:.6g}" for x in row[np.isfinite(row)]) for row in cv]
+        out["corr_vec"] = [" ".join(f"{x:.9g}" for x in row[np.isfinite(row)]) for row in cv]
         return out
     return res.to_pandas()
 
 
-def fetch_inputs(ids) -> pd.DataFrame:
-    """gaia_source + FLAME mass + NSS corr_vec for the f > F_FETCH superset, cached to data/."""
-    path = DATA / "gaiadr3_m2_inputs.csv"
+def fetch_inputs(ids, name="gaiadr3_m2_inputs.csv") -> pd.DataFrame:
+    """gaia_source + FLAME mass + NSS corr_vec for the given ids, cached to data/."""
+    path = DATA / name
     if not path.exists():
         idl = ",".join(map(str, ids))
-        gs = _tap("SELECT g.source_id, g.phot_g_mean_mag, g.bp_rp, g.parallax AS parallax_5p, "
-                  "g.parallax_error AS parallax_error_5p, g.ruwe, g.ipd_frac_multi_peak, "
-                  "g.duplicated_source, g.rv_amplitude_robust, g.rv_nb_transits, g.logg_gspphot, "
-                  "g.ag_gspphot, a.mass_flame FROM gaiadr3.gaia_source AS g "
-                  "LEFT JOIN gaiadr3.astrophysical_parameters AS a ON a.source_id = g.source_id "
-                  f"WHERE g.source_id IN ({idl})")
+        # ponytail: separate sync queries; the async JOIN stalled on ARI (pre-DR4 load)
+        gs = _tap("SELECT source_id, phot_g_mean_mag, bp_rp, parallax AS parallax_5p, "
+                  "parallax_error AS parallax_error_5p, ruwe, ipd_frac_multi_peak, duplicated_source, "
+                  "rv_amplitude_robust, rv_nb_transits, logg_gspphot, ag_gspphot "
+                  f"FROM gaiadr3.gaia_source WHERE source_id IN ({idl})", sync=True)
+        ap = _tap("SELECT source_id, mass_flame FROM gaiadr3.astrophysical_parameters "
+                  f"WHERE source_id IN ({idl})", sync=True)
         nss = _tap("SELECT source_id, nss_solution_type AS solution_type, bit_index, corr_vec "
-                   f"FROM gaiadr3.nss_two_body_orbit WHERE source_id IN ({idl})")
-        nss.merge(gs, on="source_id", how="left").to_csv(path, index=False)
+                   f"FROM gaiadr3.nss_two_body_orbit WHERE source_id IN ({idl})", sync=True)
+        assert len(gs) == len(ids), "gaia_source rows missing"
+        nss.merge(gs.merge(ap, on="source_id", how="left"), on="source_id", how="left").to_csv(path, index=False)
     return pd.read_csv(path)
 
 
@@ -82,8 +85,8 @@ def f_lower(row, rng) -> float:
     mean = np.array([row.parallax, row.A, row.B, row.F, row.G, row.period_d])
     sig = np.array([row.parallax_error, row.e_ATI, row.e_BTI, row.e_FTI, row.e_GTI, row.e_Per])
     R = np.eye(6)
-    if isinstance(row.corr_vec, str) and row.corr_vec:
-        C = corr_matrix(row.corr_vec)
+    C = corr_matrix(row.corr_vec) if isinstance(row.corr_vec, str) and row.corr_vec else np.eye(1)
+    if len(C) == (15 if row.solution_type == "AstroSpectroSB1" else 12):  # positions verified only here
         idx = list(CORR_POS.values())
         R[:5, :5] = C[np.ix_(idx, idx)]
     x = rng.multivariate_normal(mean, R * np.outer(sig, sig), N_MC)
@@ -131,7 +134,7 @@ def a0_err_rel(r) -> float:
     return abs(np.sqrt(g @ C[np.ix_(idx, idx)] @ g) / r.e_amaj - 1)
 
 
-def triage(df: pd.DataFrame, inp: pd.DataFrame) -> pd.DataFrame:
+def triage(df: pd.DataFrame, inp: pd.DataFrame, f_fetch=F_FETCH, m2_cut=M2_CUT) -> pd.DataFrame:
     d = df.copy()
     P = d.period_d
     d["fail"] = ""
@@ -141,7 +144,7 @@ def triage(df: pd.DataFrame, inp: pd.DataFrame) -> pd.DataFrame:
     d.loc[(d.fail == "") & ~a2, "fail"] = "A2"
 
     d = d.merge(inp, on=["source_id", "solution_type"], how="left")
-    big = (d.f_Msun > F_FETCH) & (d.fail == "")  # only these can pass B1 (M2_PLAN.md)
+    big = (d.f_Msun > f_fetch) & (d.fail == "")  # only these can pass B1 (M2_PLAN.md)
     for t in ["Orbital", "AstroSpectroSB1"]:  # corr_vec position check (M2_PLAN.md B1)
         m = big & (d.solution_type == t) & d.corr_vec.notna()
         rel = np.median([a0_err_rel(r) for r in d[m].itertuples()]) if m.any() else np.nan
@@ -163,7 +166,7 @@ def triage(df: pd.DataFrame, inp: pd.DataFrame) -> pd.DataFrame:
     d["on_ms"] = on_ms
     d["m1_lo"] = np.where(on_ms, (10 ** (-0.4 * (d.M_G - 4.67)) / 2) ** 0.25, 0.0)
     d.loc[big, "m2_min"] = m2_min(d.f_lo[big], d.m1_lo[big])
-    d.loc[(d.fail == "") & ~(d.m2_min > M2_CUT), "fail"] = "B1"
+    d.loc[(d.fail == "") & ~(d.m2_min > m2_cut), "fail"] = "B1"
     d.loc[big, "m2_central"] = m2_min(d.f_Msun[big], d.m1_lo[big])
     flame = big & d.mass_flame.notna()
     d.loc[flame, "m2_flame"] = m2_min(d.f_Msun[flame], d.mass_flame[flame])
@@ -190,7 +193,8 @@ def triage(df: pd.DataFrame, inp: pd.DataFrame) -> pd.DataFrame:
         "F7_lum_not_excl": (d.M_G - d.ag_gspphot.fillna(0)) < pair_MG,
         "F8_rv_untested": ~testable,
     }
-    d["flags"] = [";".join(k for k, v in flags.items() if v.iloc[i]) for i in range(len(d))]
+    F = pd.DataFrame({k: np.asarray(v, dtype=bool) for k, v in flags.items()}, index=d.index)
+    d["flags"] = [";".join(F.columns[r]) for r in F.to_numpy()]
     d["no_AG"] = d.ag_gspphot.isna()
     d["tier"] = np.where(d.fail != "", "fail", np.where(d.flags == "", "A", "B"))
     return d
@@ -226,6 +230,29 @@ def main() -> None:
     rep = d[d.source_id.isin([BH1, BH2]) | d.m1_rank.isin(REFUTED_M1_RANKS)]
     print(rep[["m1_rank", "source_id", "solution_type", "tier", "fail", "flags", "f_lo", "m1_lo",
                "m2_min", "rv_ratio", "p_low"]].to_string(index=False))
+    s3(raw[(raw.parallax > 0) & (raw.parallax_over_error > 5)])
+
+
+def s3(raw: pd.DataFrame) -> None:
+    """S3: El-Badry+2024b NS candidates (held out). A2 on ASB1, C1 on testable, M2_min vs published."""
+    pub = pd.read_csv(RESULTS / "s3_elbadry2024b_table1.csv")
+    rows = raw[raw.source_id.isin(pub.source_id)].copy()
+    rows.insert(0, "m1_rank", np.nan)
+    inp = fetch_inputs(pub.source_id.unique(), "gaiadr3_s3_inputs.csv")
+    d = triage(rows, inp, f_fetch=0.0, m2_cut=0.0)  # no B1: NS-mass by selection (M2_PLAN.md S3)
+    d = d.merge(pub[["source_id", "name", "M2_pub", "M2_pub_err"]], on="source_id")
+    d["bound_violated"] = d.m2_min > d.M2_pub
+    cols = ["name", "solution_type", "fail", "f_Msun", "f_lo", "on_ms", "m1_lo", "m2_min", "M2_pub",
+            "bound_violated", "rv_nb_transits", "rv_ratio", "p_low"]
+    d[cols + ["source_id", "flags"]].to_csv(RESULTS / "m2_s3.csv", index=False)
+    print("\nS3 (El-Badry+2024b):")
+    print(d[cols].to_string(index=False))
+    for label, sub in [("with NS1", d), ("without NS1", d[d.source_id != 6328149636482597888])]:
+        asb = sub[sub.solution_type == "AstroSpectroSB1"]
+        tested = sub[sub.p_low.notna()]
+        print(f"{label}: S3a A2 pass {(asb.fail != 'A2').sum()}/{len(asb)} ASB1;"
+              f" C1 pass {(tested.p_low >= 0.01).sum()}/{len(tested)} testable (of {len(sub)});"
+              f" S3b M2_min > M2_pub in {int(sub.bound_violated.sum())}/{sub.m2_min.notna().sum()}")
 
 
 def _selfcheck() -> None:
