@@ -1,0 +1,23 @@
+[project]
+name = "gaia-dark"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Finn", email = "finnhenderson123@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "astropy>=8.0.3",
+    "astroquery>=0.4.11",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "pandas>=3.1.1",
+]
+
+[project.scripts]
+gaia-dark = "gaia_dark:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
