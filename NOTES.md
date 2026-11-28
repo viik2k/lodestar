@@ -149,3 +149,103 @@ citations; I have not checked them against the papers.
 - **BH1's DR3 f is 1.3σ above the dynamical value.** A single DR3 solution can overshoot by about 40%.
 - **The distribution is clean.** It peaks at f ≈ 0.05 M☉, and the main body ends near f ≈ 2 M☉. Above
   that there is a sparse tail of 33 sources, and that tail is where BH1 and BH2 sit.
+
+---
+
+# Milestone 2: pre-registered triage (`M2_PLAN.md` v2, frozen in 0cf2c67)
+
+Run with `uv run python -m gaia_dark.m2`. Seeds: f_lo draws use rng seed 2; p_low uses seed 1 with
+N = 20,000. Outputs are `results/m2_triage.csv`, `results/m2_candidates.csv` and `results/m2_s3.csv`.
+
+**Fallback used.** The 50-pc main-sequence ridge fetch never completed. The ARI full scan was stopped
+after about 31 minutes, and an earlier attempt died at about 7 minutes. As declared in the plan,
+M1_lo = 0 for every row, so M2_min = f_lo. This is conservative for B1, but it makes S3b
+uninformative (see below).
+
+## Counts (S4)
+
+| Stage | Fail | Remaining |
+|---|---|---|
+| start | | 169,222 |
+| A1 solution type | 960 | 168,262 |
+| A2 Halbwachs Table 1 | 2,719 | 165,543 |
+| B1 M2_min > 3 M☉ | 165,536 | 7 |
+| C1 Gaia RV range (p_low < 0.01) | 2 | **5** |
+
+That leaves Tier A = 0 and Tier B = 5.
+
+| M1 rank | source_id | Flags | f | f_lo = M2_min | What I think it is |
+|---|---|---|---|---|---|
+| 19 | 4467000291193143808 | F2 P>T, F6 gof, F8 no RV | 111.8 | 26.6 | Spurious. f ≈ 112 M☉ is not physical for this kind of system, the orbit is longer than the baseline and the fit is poor. No hard cut can test it because Gaia gives no RV amplitude for it. The referee's M1 review already refuted it (S2). |
+| 26 | 4373465352415301632 (BH1) | F1 scan-law, F8 no RV | 11.1 | 7.5 | Known answer. |
+| 28 | 5870569352746779008 (BH2) | F2 P>T, F4 giant, F6 gof | 6.7 | 5.4 | Known answer. |
+| 195 | 6746230029478469632 | F4 giant, F6 gof | 0.63 | 10.2 | **An artefact of my f_lo method** (below). |
+| 371 | 3153895060707668608 | F3 plx, F6 gof, F7 lum. | 0.52 | 3.1 | **An artefact of my f_lo method** (below). |
+
+## Method failure: f_lo larger than f
+
+- In 5 of the 361 rows that got an f_lo, f_lo is larger than the central f. Two of them, ranks 195 and
+  371, pass B1 only because of this.
+- **Why it happens:**
+  - In these solutions each Thiele–Innes constant is consistent with zero (|A|/σA ≈ 0), but the four
+    are almost perfectly correlated: the eigenvalues of their correlation block are ≈ (0, 0, 0, 4).
+  - The linear error on a0 (e_amaj) is therefore small, so they pass the significance cut. But
+    multivariate-normal draws move far along the degenerate direction, and because a0 is a norm, every
+    such move inflates it.
+  - Median drawn a0 is 61 mas against a central 1.1 mas for rank 195, and 56 against 1.6 for rank 371.
+    For BH1 the draws behave (3.02 against 2.98).
+- Under the frozen plan these two rows stay Tier B. I am reporting them as method artefacts, not as
+  candidates.
+- **A fix would be a post-hoc deviation.** One option is linear (delta-method) propagation; another is
+  f_lo = min(f_lo, f). Either one fails both rows at B1, since f is 0.63 and 0.52, below 3, which would
+  leave Tier B = {19, BH1, BH2}. I have not applied either: it is the user's and the referee's call.
+
+## S1: known answers (pass)
+
+- BH1 and BH2 both land in Tier B.
+- **Predictions:**
+  - BH1 was predicted to get F1. It did.
+  - BH2 was predicted to get F2, F3 and F4. It got F2 and F4 (plus F6), but **not F3**, so that
+    prediction was wrong.
+
+## S2: refuted sources
+
+| Rank | Result | Predicted |
+|---|---|---|
+| 18 | fail C1, p_low = 0.0084 | C1 ✓, but **borderline**: within ±0.002 of 0.01, so it could flip with the seed (referee residual 1) |
+| 19 | **Tier B** (survives) | not predicted to fail |
+| 27 | fail C1, p_low = 0.0000 | C1 ✓ |
+| 29 | fail A2 | C1 ✗ (fails earlier, for a different reason) |
+| 31 | fail B1, f_lo = 2.45 | C1 ✗ (fails earlier) |
+| 34 | fail B1 | n/a |
+| 42 (Gaia NS1) | fail B1, f_lo = 1.03 | n/a. Correctly kept out: neutron-star mass |
+
+## S3: El-Badry+2024b neutron-star candidates (held out; 21 objects, 20 without NS1)
+
+- **S3a:**
+  - A2 passes 3/3 AstroSpectroSB1 members.
+  - C1 passes 3/3 testable members. Only those 3 have a Gaia RV amplitude, and their p_low values are
+    0.85, 1.0 and 1.0.
+- **S3b:** M2_min is above the published M2 in 0 of 21 (0 of 20 without NS1).
+  - With the fallback M1_lo = 0, though, this only checks that f_lo ≤ M2. It does not test the M1_lo
+    rule, which is what S3b was for.
+  - On the useful side, f_lo did not inflate on any of the 21: every f_lo is below its f.
+- **Referee residual 4:** this sample was drawn from Shahaf+2023b and Andrews+2022. Shahaf's method
+  assumes a main-sequence luminous star, so even with the ridge S3b would not test the off-MS leak.
+
+## Limitations the referee asked me to state
+
+1. **MC noise in p_low.** The standard error is about 0.0007 near 0.01. Rank 18 is the only C1
+   decision inside the ±0.002 band.
+2. **C1 treats the predicted 2K as exact.** Errors in a0/ϖ and sin i are not propagated.
+3. **B1 leaves P uncorrelated.** The P–a0 correlation is probably strongest at P ≳ T, which is BH2's
+   regime, and its sign is unknown.
+4. **S3b scope**, as above.
+
+## What surprised me (M2)
+
+- **B1 does almost all the work:** 165,536 of 165,543 rows fail it. Without M1_lo, only 7 rows have a
+  2σ lower bound on f above 3 M☉.
+- **My error sampling invents mass for degenerate fits.** Near-rank-1 correlation blocks are rare, but
+  they are exactly where Monte Carlo sampling of the Thiele–Innes constants misbehaves.
+- **Only 3 of the 21 El-Badry objects have a Gaia RV amplitude.** C1 can rarely be applied at G ≈ 13–14.

@@ -357,3 +357,7 @@ Referee check, 23:09: `sha256sum M2_PLAN.md` gives 47c37ef2…709c both at HEAD 
 - **Non-standard parameter set.** One Orbital row (2086226492267197824, f = 0.64, bit_index 8179) has a 10-parameter corr_vec instead of 12, so the verified positions don't apply. It enters B1 with no correlations. Correlations are used only when the matrix size is 12 (15 for AstroSpectroSB1). This extends the frozen rule that unverified parameters enter uncorrelated.
 - **Precision.** corr_vec is now stored at 9 significant digits (float32 exact) instead of 6. The 6-digit rounding produced two matrices with eigenvalues around −1e-8; the re-fetched minimum eigenvalue is +6e-9.
 - **Fetch method.** The async gaia_source/astrophysical_parameters JOIN stalled on ARI and was replaced by three sync queries, merged locally. Same columns.
+
+## 2026-11-29 · FALLBACK USED · 50-pc ridge
+
+The user stopped the ARI 50-pc ridge fetch after about 31 minutes (an earlier attempt timed out at about 7 minutes). As declared in frozen M2_PLAN.md (Inputs), M1_lo = 0 for every row. This is the conservative direction: M2_min = f_lo. No ridge-based M2 output was produced.
