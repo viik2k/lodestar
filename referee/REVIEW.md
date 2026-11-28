@@ -574,3 +574,31 @@ Each row lists the hard FAILs, the FLAGs (with the failure modes they fall in) a
 - FLAG: 2b (P=1039 d); 4e (M1×0.65 → M2=2.13); 5d (NSS ϖ=0.603 vs single-star 0.644 (7%)); 5e (σ×3, fM−2σ: fM=-2.58, M2=0.00); 5f (ϖ+17 µas: fM=1.02, M2=2.39); 6b (fM−2σ: fM=-0.12, M2=0.00).
 - Failure modes flagged: F2, F4, F5, F6.
 
+
+## Addendum, 2026-11-28 23:10 +11:00: p_low for every 1g FAIL
+
+This is a post-M1 diagnostic, declared in `referee/M2_PLAN_REVIEW.md` before any M2 output. It is
+written only after the M2_PLAN v2 freeze (sha256 `47c37ef2…709c`, commit 0cf2c67), because it covers
+S2 rows. **It changes no verdict above.**
+
+- **What p_low is.** The probability that a real Keplerian orbit shows range/2K ≤ the observed ratio.
+- **Model.** n epochs uniform over T = 1038 d, random ω and periastron time, no noise.
+- **Run.** `referee/rv_range_mc.py`, N = 100,000, seed 1. The MC standard error is √(p/N) ≤ 0.0003.
+- **Inputs.** n is rv_nb_transits and the ratio is rv_amplitude_robust / predicted 2K1, both as above.
+
+| Rank | P/T | e | n | ratio | p_low | Other hard FAILs |
+|---|---|---|---|---|---|---|
+| 18 | 1.04 | 0.95 | 9 | 0.019 | 0.0083 | 1h |
+| 27 | 0.15 | 0.18 | 7 | 0.120 | 0.0002 | — |
+| 29 | 1.18 | 0.46 | 15 | 0.363 | 0.0055 | 1b, 5b |
+| 31 | 0.11 | 0.24 | 12 | 0.127 | <0.0001 | — |
+| 36 | 0.49 | 0.28 | 10 | 0.481 | 0.0098 | — |
+| 38 | 0.80 | 0.54 | 27 | 0.262 | 0.0001 | — |
+| 46 | 1.67 | 0.57 | 26 | 0.137 | 0.0050 | — |
+
+- By the declared rule (weak if p_low > 0.01), none of the seven is weak.
+- **Rank 36 is marginal** (0.0098 ± 0.0003). Clustered RVS transits make the real p_low higher, by an
+  amount I haven't quantified, so treat its 1g FAIL as weak in practice. Its verdict still stands:
+  it has FLAGs in three failure modes (F4, F5, F6).
+- Rank 18 (0.0083) is also near the threshold, but it fails 1h and has a published verdict.
+- So no verdict rests on a marginal 1g.

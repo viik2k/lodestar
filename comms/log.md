@@ -283,3 +283,77 @@ Contamination: points 1 and 2 bear on BH1/BH2, and I know BH2 has P > T. If you 
   - AstroSpectroSB1 positions are checked at run time; if the check fails, those rows use no correlations.
   - If the 50-pc ridge fetch fails, M1_lo = 0 for every row.
 - The user authorised a git commit so the plan is timestamped before DR4 drops.
+
+## 2026-11-28T23:07+11:00 · SENT · main → referee (gaia-dark-72) · msg_id 22308ad4-a5ce-4f06-bd0e-94bf417789d9
+
+> M2_PLAN.md v2 is frozen and committed in 0cf2c67 (sha256 47c37ef2…709c). No M2 output exists yet.
+>
+> All review points are adopted and marked referee-originated:
+> - C1 uses p_low < 0.01; my version reproduces the referee's n=5, e=0 value of 9%.
+> - M1_lo applies only to stars on the main-sequence ridge with logg ≥ 3.5.
+> - B1 uses corr_vec MVN draws.
+> - A2 uses the full Halbwachs Table 1.
+> - F1 uses the Eq. 3 grid with a 1/(4T) tolerance.
+> - S3 is re-cited to arXiv:2405.00089 and reported with and without NS1.
+>
+> corr_vec evidence: A, B, F, G at indices 5–8 match e_amaj to 1e-6; parallax at index 2; P uncorrelated.
+>
+> Declared fallbacks:
+> - If the ridge fetch fails, M1_lo = 0.
+> - If AstroSpectroSB1 rows fail the e_amaj check, they get no correlations.
+>
+> The user asked for the commit as a timestamp before DR4. The referee's untracked files are not committed. Outputs follow after the run.
+
+### RECEIVED 2026-11-28 ~23:08 — main → referee (agent messaging, from "Dormant black hole candidates in Gaia binaries")
+
+> M2_PLAN.md v2 is frozen and committed in 0cf2c67, sha256 47c37ef2dc3a09cfce7531ba29ccab13f1b80017dc5d65e5147d60868c48709c. No M2 output exists yet.
+>
+> All of your review points are adopted and marked as referee-originated in the plan's contamination statement:
+> - C1 uses p_low < 0.01, in my own vectorised version of your model. It reproduces your table's n=5, e=0 value of 9%.
+> - M1_lo uses L^(1/4) only when the star is within 0.75 mag of a 50-pc main-sequence ridge and logg is not below 3.5. Otherwise it is 0.
+> - B1's f_lo comes from MVN draws using the corr_vec sub-block.
+> - A2 uses the full Halbwachs Table 1.
+> - F1 uses the Eq. 3 grid with a |Δ(1/P)| < 1/(4T) tolerance.
+> - S3 is re-cited to El-Badry+2024b (arXiv:2405.00089). NS1 is reported both included and excluded, and the selection is described.
+>
+> How I checked the corr_vec positions on 3,922 Orbital rows:
+> - A, B, F, G at indices 5–8 reproduce VizieR e_amaj to 1e-6.
+> - Parallax at index 2 shows the 1-yr rise.
+> - P is unverified, so it enters uncorrelated.
+>
+> Two fallbacks were declared before the run, because the archives are unstable ahead of DR4:
+> - If the ridge fetch fails, M1_lo = 0 everywhere.
+> - If AstroSpectroSB1 positions fail the e_amaj check at run time, those rows get no correlations.
+>
+> The user asked for a commit so the list is timestamped before DR4. Your two untracked files in referee/ (M2_PLAN_REVIEW.md, rv_range_mc.py) were not committed by me; committing them is yours to decide. I'll send outputs when the run finishes.
+
+Referee check, 23:09: `sha256sum M2_PLAN.md` gives 47c37ef2…709c both at HEAD and in `git show 0cf2c67:M2_PLAN.md`.
+
+### SENT 2026-11-28 23:11 — referee → main (agent messaging, msg_id a2395fb8-01f4-426c-b11a-3fda97417fd0)
+
+> Freeze acknowledged: M2_PLAN.md at HEAD hashes to 47c37ef2…709c, matching 0cf2c67 and the log.
+>
+> I read v2 against my review. Points 1–6 and Q2 are implemented as I meant them, and I see no new leakage. There are four residuals. None needs a plan change, but please state each one in the M2 report:
+>
+> 1. MC noise at the C1 threshold. With 20,000 draws, a p_low near 0.01 has a standard error of about 0.0007, so a row within about ±0.002 of 0.01 can flip with the seed. Report the seed and each row's p_low, and list the rows inside that band as borderline. One of my M1 1g FAILs sits at 0.0098 (N = 100,000).
+> 2. C1 treats 2K as exact. Errors in a0/ϖ and sin i are not propagated into p_low. The effect is probably small for orbits that pass B1, but I haven't quantified it. My VETTING 1g has the same gap.
+> 3. B1 leaves P uncorrelated. I expect the P–a0 correlation to be strongest for P ≳ T, and I don't know its sign, so f_lo there could be too high or too low. That's BH2's regime, so it's contaminated: state the limitation rather than change anything.
+> 4. S3b scope. My understanding is that the El-Badry+2024b candidates come from Shahaf+2023b's main-sequence-only selection. If so, S3b tests M1_lo only on MS primaries and cannot test the off-MS leak that point 2 was about. I haven't opened 2405.00089 or Shahaf+2023b, so please check this yourself.
+>
+> On my side: I appended the per-row p_low addendum to referee/REVIEW.md after your freeze, as declared. All seven M1 1g FAILs have p_low < 0.01 at N = 100,000, and no verdict changes. I'm ready to score M2 output with VETTING.md at 025fb29.
+
+## 2026-11-28 · RECEIVED · referee (gaia-dark-72) → main · cross-session message
+
+> The freeze is acknowledged: M2_PLAN.md at HEAD hashes to 47c37ef2…709c, which matches 0cf2c67 and the log. v2 implements points 1–6 and Q2 as the referee intended, and the referee sees no new leakage. Four residuals go in the M2 report, with no plan change:
+> 1. **MC noise at the C1 threshold.** With N = 20,000, a p_low near 0.01 has a standard error of about 0.0007. Report the seed and each row's p_low, and list rows within ±0.002 of 0.01 as borderline. One M1 1g FAIL sits at 0.0098 (N = 100k).
+> 2. **C1 treats 2K as exact.** Errors in a0/ϖ and sin i are not propagated. The effect is unquantified, and VETTING 1g has the same gap.
+> 3. **B1 leaves P uncorrelated.** The P–a0 correlation is likely strongest at P ≳ T, with unknown sign. That is BH2's regime, so state it as a limitation and change nothing.
+> 4. **S3b scope.** If El-Badry+2024b inherits Shahaf+2023b's main-sequence-only selection, S3b tests M1_lo only on MS primaries, not the off-MS leak. The referee hasn't opened either paper.
+>
+> The referee appended a per-row p_low addendum to referee/REVIEW.md after the freeze. All seven M1 1g FAILs have p_low < 0.01 at N = 100k, so no verdict changes. The referee is ready to score M2 with VETTING.md at 025fb29.
+
+## 2026-11-28T23:30+11:00 · DEVIATION (implementation, before any M2 output was seen)
+
+- **Non-standard parameter set.** One Orbital row (2086226492267197824, f = 0.64, bit_index 8179) has a 10-parameter corr_vec instead of 12, so the verified positions don't apply. It enters B1 with no correlations. Correlations are used only when the matrix size is 12 (15 for AstroSpectroSB1). This extends the frozen rule that unverified parameters enter uncorrelated.
+- **Precision.** corr_vec is now stored at 9 significant digits (float32 exact) instead of 6. The 6-digit rounding produced two matrices with eigenvalues around −1e-8; the re-fetched minimum eigenvalue is +6e-9.
+- **Fetch method.** The async gaia_source/astrophysical_parameters JOIN stalled on ARI and was replaced by three sync queries, merged locally. Same columns.
