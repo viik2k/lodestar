@@ -249,3 +249,61 @@ That leaves Tier A = 0 and Tier B = 5.
 - **My error sampling invents mass for degenerate fits.** Near-rank-1 correlation blocks are rare, but
   they are exactly where Monte Carlo sampling of the Thiele–Innes constants misbehaves.
 - **Only 3 of the 21 El-Badry objects have a Gaia RV amplitude.** C1 can rarely be applied at G ≈ 13–14.
+
+---
+
+# Milestone 2, v2.1 with the main-sequence ridge (2026-11-29, plan unfrozen)
+
+## Redownload check
+
+All inputs were downloaded again from scratch (the old copies are in `data/old-2026-11-29/`, with
+checksums).
+- **Inputs:** every file is byte-identical to the old copy: the six VizieR I/357 tables, I/355 top 50,
+  and the ARI M2 and S3 inputs.
+- **Results:** M1 (`ranked.csv`, `top50.csv`) and the v2 M2 outputs (b75abeb) came out byte-identical.
+
+## What changed
+
+1. **v2.1 f_lo** (declared in M2_PLAN.md before running): draws over (ϖ, a0, P), with a0's
+   linearised error. Now f_lo > f in 0 of 361 rows (v2: 5). The median f_lo/f is 0.60 (v2: 0.65).
+2. **Ridge:** taken from the Gaia Catalogue of Nearby Stars on VizieR (39,394 stars within 50 pc),
+   because the ARI full scan never finished. M1_lo is no longer 0 for main-sequence stars.
+
+## Counts
+
+| Stage | v2 (fallback) | v2.1 (fallback) | v2.1 + ridge |
+|---|---|---|---|
+| fail A1 | 960 | 960 | 960 |
+| fail A2 | 2,719 | 2,719 | 2,719 |
+| fail B1 | 165,536 | 165,538 | 165,537 |
+| fail C1 | 2 | 2 | 3 |
+| **Tier B** | 5 | **3** | **3** |
+
+Tier A = 0 in all three runs. Tier B in both v2.1 runs is rank 19, BH1 and BH2.
+- **Ranks 195 and 371**, the v2 sampling artefacts, now fail B1: f_lo is 0.44 and 0.37 against
+  M2_cut = 3.
+- **Rank 19** is still Tier B: f_lo = 24 M☉ and no Gaia RV amplitude. It is refuted in the literature,
+  and DR3 alone can't remove it.
+- **BH1 and BH2** get M1_lo = 0 even with the ridge. BH2 is a giant. BH1 misses the main-sequence
+  test by 0.01 mag: M_G = 5.378 against the limit of 5.39 (ridge 6.14 at bp_rp = 1.17, minus 0.75).
+  Its A_G ≈ 0.56 reddening pushes it that way, as the plan expected. Their M2_min = f_lo: 6.9 and
+  5.4 M☉. 65 of the 361 rows with an f_lo get M1_lo > 0.
+- **S2:** rank 31 now fails C1 instead of B1. The ridge lifts its M2_min to 3.23, and its RV range then
+  rejects it (p_low = 0). That matches the prediction (18, 27, 29 and 31 fail C1) except for 29,
+  which fails A2.
+
+## S3b with the ridge: M1_lo is not a safe lower bound for every star
+
+- 17 of the 21 El-Badry+2024b stars are on the main sequence and get M1_lo > 0.
+- Compared with the published M1:
+  - M1_lo/M1_pub has a median of 0.80 (0.68 to 1.33), so it is usually below the true mass, as intended.
+  - It is above the true mass for 3 of 17.
+- **2 of 21 violate the bound** (M2_min > published M2), where the plan predicted ≲ 1:
+  - J1739+4502: M2_min 1.425 vs 1.38 ± 0.04 (1.1σ). M1_lo = 1.04 vs 0.78 published.
+  - J0152−2049: M2_min 1.292 vs 1.291 ± 0.024 (0σ). M1_lo = 0.98 vs 0.78 published.
+- Both violations are stars of 0.78 M☉ (published) that M1_lo puts at about 1 M☉. The rule's
+  bolometric-correction argument (M2_PLAN.md B1) holds on average but not star by star.
+- This doesn't change Tier B, since all three survivors have M1_lo = 0. It matters near the 3 M☉
+  cut: M1_lo is what lifted rank 31 over it.
+- **Possible fixes (not applied):** scale M1_lo down (×0.75 would clear all 17), or set
+  M1_lo = 0 below some mass.

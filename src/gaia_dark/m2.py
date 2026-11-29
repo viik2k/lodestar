@@ -7,8 +7,11 @@ No source-ID logic: BH1/BH2 ids are used only to report where they land.
 import numpy as np
 import pandas as pd
 from astroquery.utils.tap.core import TapPlus
+from astroquery.vizier import Vizier
 
-from gaia_dark.m1 import BH1, BH2, DATA, RESULTS, compute, load_orbits, photocentre_a0
+from gaia_dark.m1 import BH1, BH2, DATA, RESULTS, VIZIER_SERVER, compute, load_orbits, photocentre_a0
+
+RIDGE = DATA / "gcns_50pc_cmd.csv"
 
 TAP = "https://gaia.ari.uni-heidelberg.de/tap"  # CDS down; ARI mirror has gaiadr3.*
 T_BASE = 1038.0  # DR3 baseline, d
@@ -54,13 +57,19 @@ def fetch_inputs(ids, name="gaiadr3_m2_inputs.csv") -> pd.DataFrame:
 
 
 def ms_ridge():
-    """Main-sequence ridge from the 50-pc sample: median M_G per 0.1-mag bp_rp bin (n >= 20)."""
-    path = DATA / "gaiadr3_50pc_cmd.csv"
-    if not path.exists():
-        _tap("SELECT bp_rp, phot_g_mean_mag + 5*LOG10(parallax) - 10 AS mg FROM gaiadr3.gaia_source "
-             "WHERE parallax > 20 AND parallax_over_error > 20 AND bp_rp IS NOT NULL"
-             ).to_csv(path, index=False)
-    s = pd.read_csv(path)
+    """Main-sequence ridge from the 50-pc sample: median M_G per 0.1-mag bp_rp bin (n >= 20).
+
+    Sample: Gaia Catalogue of Nearby Stars (J/A+A/649/A6, EDR3 astrometry and photometry, which DR3
+    reuses), plx > 20 and plx/err > 20. The ARI gaia_source full scan never finished (comms/log.md).
+    """
+    if not RIDGE.exists():
+        v = Vizier(columns=["Plx", "e_Plx", "Gmag", "BPmag", "RPmag"], column_filters={"Plx": ">20"},
+                   row_limit=-1, vizier_server=VIZIER_SERVER, timeout=900)
+        t = v.get_catalogs("J/A+A/649/A6/table1c")[0].to_pandas().dropna()
+        t = t[t.Plx / t.e_Plx > 20]
+        pd.DataFrame({"bp_rp": t.BPmag - t.RPmag, "mg": t.Gmag + 5 * np.log10(t.Plx) - 10}
+                     ).to_csv(RIDGE, index=False)
+    s = pd.read_csv(RIDGE)
     s = s[s.mg < 4 * s.bp_rp + 6]  # drop white dwarfs
     g = s.groupby((s.bp_rp / 0.1).round() * 0.1).mg.agg(["median", "size"])
     g = g[g["size"] >= 20]
@@ -80,19 +89,33 @@ def corr_matrix(vec: str) -> np.ndarray:
     return C
 
 
+def a0_grad(r) -> np.ndarray:
+    """d a0 / d(A, B, F, G), in sigma units (forward difference)."""
+    x = np.array([r.A, r.B, r.F, r.G])
+    s = np.array([r.e_ATI, r.e_BTI, r.e_FTI, r.e_GTI])
+    h = 1e-6
+    return np.array([(photocentre_a0(*(x + h * e)) - photocentre_a0(*x)) / h for e in np.eye(4)]) * s
+
+
 def f_lower(row, rng) -> float:
-    """2.275th percentile of f over MVN draws of (plx, A, B, F, G, P)."""
-    mean = np.array([row.parallax, row.A, row.B, row.F, row.G, row.period_d])
-    sig = np.array([row.parallax_error, row.e_ATI, row.e_BTI, row.e_FTI, row.e_GTI, row.e_Per])
-    R = np.eye(6)
+    """v2.1: 2.275th percentile of f over MVN draws of (plx, a0, P), a0 with linearised error.
+
+    v2 drew (plx, A, B, F, G) and inflated a0 for near-rank-1 Thiele-Innes blocks (M2_PLAN.md v2.1).
+    """
     C = corr_matrix(row.corr_vec) if isinstance(row.corr_vec, str) and row.corr_vec else np.eye(1)
+    sa0, rho = row.e_amaj, 0.0
     if len(C) == (15 if row.solution_type == "AstroSpectroSB1" else 12):  # positions verified only here
-        idx = list(CORR_POS.values())
-        R[:5, :5] = C[np.ix_(idx, idx)]
-    x = rng.multivariate_normal(mean, R * np.outer(sig, sig), N_MC)
-    plx = x[:, 0]
+        idx = [CORR_POS[k] for k in "ABFG"]
+        g = a0_grad(row)
+        sa0 = np.sqrt(g @ C[np.ix_(idx, idx)] @ g)
+        rho = C[CORR_POS["parallax"], idx] @ g / sa0
+    sig = np.array([row.parallax_error, sa0, row.e_Per])
+    R = np.eye(3)
+    R[0, 1] = R[1, 0] = rho
+    plx, a0, P = rng.multivariate_normal([row.parallax, row.a0_mas, row.period_d],
+                                         R * np.outer(sig, sig), N_MC).T
     with np.errstate(divide="ignore", invalid="ignore"):
-        f = np.where(plx > 0, (photocentre_a0(*x[:, 1:5].T) / plx) ** 3 / (x[:, 5] / 365.25) ** 2, np.inf)
+        f = np.where(plx > 0, (a0.clip(0) / plx) ** 3 / (P / 365.25) ** 2, np.inf)
     return float(np.percentile(f, 2.275))
 
 
@@ -127,10 +150,7 @@ def a0_err_rel(r) -> float:
     """|sigma(a0) from the corr_vec A..G block / e_amaj - 1|: checks the assumed positions."""
     C = corr_matrix(r.corr_vec)
     idx = [CORR_POS[k] for k in "ABFG"]
-    x = np.array([r.A, r.B, r.F, r.G])
-    s = np.array([r.e_ATI, r.e_BTI, r.e_FTI, r.e_GTI])
-    h = 1e-6
-    g = np.array([(photocentre_a0(*(x + h * e)) - photocentre_a0(*x)) / h for e in np.eye(4)]) * s
+    g = a0_grad(r)
     return abs(np.sqrt(g @ C[np.ix_(idx, idx)] @ g) / r.e_amaj - 1)
 
 
@@ -156,7 +176,7 @@ def triage(df: pd.DataFrame, inp: pd.DataFrame, f_fetch=F_FETCH, m2_cut=M2_CUT) 
     d.loc[big, "f_lo"] = [f_lower(r, rng) for r in d[big].itertuples()]
 
     d["M_G"] = d.phot_g_mean_mag + 5 * np.log10(d.parallax) - 10  # NSS parallax, no A_G
-    if (DATA / "gaiadr3_50pc_cmd.csv").exists():
+    if RIDGE.exists():
         x, mg = ms_ridge()
         on_ms = ((d.bp_rp >= x.min() - 0.05) & (d.bp_rp <= x.max() + 0.05)
                  & (d.M_G >= np.interp(d.bp_rp, x, mg) - 0.75) & ~(d.logg_gspphot < 3.5))
@@ -206,6 +226,7 @@ def main() -> None:
     df = df.sort_values("f_Msun", ascending=False).reset_index(drop=True)
     df.insert(0, "m1_rank", df.index + 1)
     inp = fetch_inputs(df.source_id[df.f_Msun > F_FETCH].unique())
+    ms_ridge()  # fetch now so a failed download stops the run instead of silently using the fallback
     d = triage(df, inp)
 
     n = len(d)
@@ -270,6 +291,14 @@ def _selfcheck() -> None:
     assert abs(p_low(500, 0.0, 5, 0.5) - 0.09) < 0.02  # referee table: P<=T, e=0, n=5 -> 9%
     assert p_low(500, 0.0, 30, 0.5) < 0.005  # referee table: n=30 -> 0
     assert np.isclose(1 / SCAN_FREQ, 182.625).any() and np.isclose(1 / SCAN_FREQ, 62.97, atol=0.01).any()
+    # v2.1 f_lo: a degenerate fit (A..G ~ 0, e_amaj small) must not get more mass than its central f.
+    from types import SimpleNamespace
+    r = SimpleNamespace(A=0.8, B=0.1, F=0.1, G=0.7, e_ATI=5.0, e_BTI=5.0, e_FTI=5.0, e_GTI=5.0,
+                        e_amaj=0.05, parallax=2.0, parallax_error=0.02, period_d=900.0, e_Per=5.0,
+                        corr_vec="", solution_type="Orbital")
+    r.a0_mas = photocentre_a0(r.A, r.B, r.F, r.G)
+    f = (r.a0_mas / r.parallax) ** 3 / (r.period_d / 365.25) ** 2
+    assert f_lower(r, np.random.default_rng(0)) < f
 
 
 if __name__ == "__main__":

@@ -38,12 +38,15 @@ dark-companion candidate if the orbit is right".
     duplicated_source, rv_amplitude_robust, rv_nb_transits, logg_gspphot, ag_gspphot;
   - `astrophysical_parameters`: mass_flame;
   - `nss_two_body_orbit`: corr_vec and bit_index.
-- The main-sequence ridge: from ARI `gaia_source`, stars with ϖ > 20 mas and ϖ/σϖ > 20. The ridge
+- The main-sequence ridge: stars with ϖ > 20 mas and ϖ/σϖ > 20. The ridge
   is the median M_G in 0.1-mag bins of bp_rp, using only stars with M_G < 4·bp_rp + 6 (this removes
   white dwarfs), and only bins with at least 20 stars.
-  - **Fallback, declared before the run:** the archives are unstable ahead of DR4. If this fetch
-    can't complete, M1_lo = 0 for every row. That is the conservative choice: it lowers M2_min.
-    It is logged as having been used.
+  - **Source (changed 2026-11-29, draft):** the Gaia Catalogue of Nearby Stars (VizieR
+    J/A+A/649/A6/table1c) instead of ARI `gaia_source`, whose full scan never finished. GCNS uses EDR3
+    astrometry and photometry, which DR3 reuses, and has already dropped spurious sources.
+    39,394 stars pass the cuts.
+  - **Fallback (v2):** if the ridge was missing, M1_lo = 0 for every row. The v2 run used it. Since
+    2026-11-29 the run fetches the ridge first, and a failed fetch stops the run instead.
 - Constants: T = 1038 d; spin-axis precession at 5.8 cycles/yr (≈ 62.97 d).
 
 ## Stage A — is the orbit solution valid? (NSS only; hard cuts)

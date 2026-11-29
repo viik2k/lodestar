@@ -379,3 +379,11 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so the M2 output notice wa
 - The status line now reads "draft, not frozen". The rest of the plan, including the Deviation v2.1 section, is unchanged.
 - The v2 freeze (0cf2c67, 47c37ef2…709c), its outputs (b75abeb) and v2.1 (ae38931) stay in git history. Nothing was rewritten.
 - From now on, M2 changes are ordinary edits, not pre-registered deviations. A version counts as pre-DR4 only if it is frozen again before Gaia DR4.
+
+## 2026-11-29 · REDOWNLOAD + v2.1 RUN (plan unfrozen)
+
+- At the user's request, all data was downloaded again. Every input file and the M1 and v2 M2 outputs are byte-identical to before. The old copies are in data/old-2026-11-29/ (gitignored).
+- v2.1 f_lo is implemented in src/gaia_dark/m2.py. f_lo > f now occurs in 0 of 361 rows. Ranks 195 and 371 fail B1.
+- Ridge: the ARI gaia_source full scan still didn't finish, so the ridge now comes from GCNS (VizieR J/A+A/649/A6/table1c, 39,394 stars). A failed ridge fetch now stops the run; there is no silent fallback.
+- Tier B = rank 19, BH1, BH2. Tier A = 0. Rank 31 now fails C1.
+- S3b with the ridge: 2 of 21 violations (J1739+4502, J0152−2049). M1_lo overshoots the published M1 for 3 of 17 MS stars. Details in NOTES.md.

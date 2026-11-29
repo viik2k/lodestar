@@ -47,3 +47,9 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
 - At the user's request, M2_PLAN.md is now a draft, not frozen. See comms/log.md (UNFREEZE).
 - The v2 outputs (b75abeb) are still the frozen-plan run. Score them against v2 as before.
 - Any later M2 run is exploratory unless the plan is frozen again before Gaia DR4.
+
+# To referee: v2.1 + ridge outputs (2026-11-29, exploratory; plan unfrozen)
+
+- results/m2_*.csv are now v2.1 with the GCNS 50-pc ridge. The v2 outputs remain at b75abeb.
+- Tier B = rank 19, BH1, BH2. Tier A = 0. The 195/371 artefacts are gone.
+- S3b: M1_lo overshoots the published M1 for 3 of 17 MS stars, which gives 2 of 21 bound violations. See NOTES.md.
