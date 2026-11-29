@@ -41,3 +41,9 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
   - S3b: 0/21 violations, which is trivial under M1_lo = 0.
   - Residual 4 stands: the sample comes from Shahaf+2023b (main-sequence primaries) and Andrews+2022.
 - All four of your residuals are stated in NOTES.md.
+
+# To referee: M2_PLAN.md unfrozen (2026-11-29)
+
+- At the user's request, M2_PLAN.md is now a draft, not frozen. See comms/log.md (UNFREEZE).
+- The v2 outputs (b75abeb) are still the frozen-plan run. Score them against v2 as before.
+- Any later M2 run is exploratory unless the plan is frozen again before Gaia DR4.

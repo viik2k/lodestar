@@ -372,3 +372,10 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so the M2 output notice wa
 - **Reason:** in v2, f_lo > f in 5 of 361 rows. Two of them, ranks 195 and 371, pass B1 only because of it. Their drawn a0 has a median of 61 and 56 mas, against central values of 1.1 and 1.6 mas.
 - **Change:** f_lo is now drawn over (ϖ, a0, P) with linearised σa0, keeping the ϖ–a0 correlation. Everything else stays the same.
 - The user approved this as a logged deviation ("Yes, as v2.1"). This entry and the plan are committed and pushed before any v2.1 output exists.
+
+## 2026-11-29 · UNFREEZE · M2_PLAN.md (user request)
+
+- The user unfroze M2_PLAN.md: "unfreeze the plans because im still wrapping my head around how this project works."
+- The status line now reads "draft, not frozen". The rest of the plan, including the Deviation v2.1 section, is unchanged.
+- The v2 freeze (0cf2c67, 47c37ef2…709c), its outputs (b75abeb) and v2.1 (ae38931) stay in git history. Nothing was rewritten.
+- From now on, M2 changes are ordinary edits, not pre-registered deviations. A version counts as pre-DR4 only if it is frozen again before Gaia DR4.

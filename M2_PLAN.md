@@ -1,9 +1,11 @@
 # Milestone 2 — pre-registered triage of all DR3 astrometric orbits
 
-Status: **v2, frozen**: revised after the referee review (`referee/M2_PLAN_REVIEW.md`). The
-freeze is this file's sha256, logged in `comms/log.md` and committed before any M2 output exists,
-and before Gaia DR4 (due December 2026) can check the result. Any later change is logged as a
-deviation with a reason, and both versions' outputs are reported. M2's content is my proposal; the user asked me to
+Status: **draft, not frozen.** The user unfroze this plan on 2026-11-29 so it can change while they
+learn how the project works. Changes no longer need a logged deviation. The earlier freeze stays on
+record in git: v2 in 0cf2c67 (sha256 47c37ef2…709c), its outputs in b75abeb, and the v2.1 deviation
+in ae38931. For a later version to count as a prediction made before Gaia DR4 (due December 2026),
+freeze it again before DR4: log its sha256 in `comms/log.md` and commit. v2 was revised after the
+referee review (`referee/M2_PLAN_REVIEW.md`). M2's content is my proposal; the user asked me to
 "keep going and work with Bronson".
 
 ## Goal
