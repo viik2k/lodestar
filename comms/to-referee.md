@@ -62,3 +62,8 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
 
 - At the user's request, v2.2 (M1_lo × 0.75, v2.1 f_lo, GCNS ridge) is frozen. The sha256 is in comms/log.md (FREEZE v2.2).
 - It was frozen after its DR3 outputs, so it fixes the method and candidate list (Tier B = 19, BH1, BH2) ahead of DR4. It is not a blind DR3 prediction.
+
+# To referee: DR4_PLAN.md frozen (2026-11-29, before DR4)
+
+- At the user's request, DR4_PLAN.md (the DR4 test of the v2.2 shortlist, plus BH3) is frozen. The sha256 is in comms/log.md (FREEZE DR4_PLAN).
+- Verdicts are CONFIRMED / REFUTED / UNTESTABLE, using M1_lo = 0 and the v2.2 f_lo and C1. Review welcome before 2 December; any change after the freeze will be a logged deviation.
