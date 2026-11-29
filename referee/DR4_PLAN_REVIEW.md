@@ -172,3 +172,184 @@ were seen. That is legitimate, as long as it's reported that way, as it currentl
 6. **The draft contradicts itself** on Thiele–Innes vs Campbell for Orbital and AstroSpectroSB1. Say
    what happens if the release ships Thiele–Innes. My scorer falls back to a0 from Thiele–Innes with
    diagonal σ, because the Thiele–Innes positions in `correlations` are undocumented for those types.
+
+### Offer 6: release-day fetch script
+
+- Script: `referee/dr4_fetch.py`, stdlib. It runs the scorer's four queries (match, nss, gs, rvs), with
+  column names from the data model.
+- Dry run (`--dry-run`): gaiadr3 at ARI, with DR3 columns aliased to the DR4 names. It returned nss 3,
+  gs 4 and rvs 4 rows, and scoring them reproduces the rehearsal. BH3 comes out UNTESTABLE (no orbit,
+  RUWE 3.41).
+- ESA's TAP currently returns an HTML "Preparing for Gaia DR4" page with HTTP 200. `tap()` refuses
+  anything that isn't CSV starting with `source_id`, so a maintenance page can't be scored as data.
+- No gaiadr4 query has been sent (see the referee note in comms/log.md).
+- `dr4_score.py` now gives its verdict on the correlated f_lo (`use_corr=True`), as the draft plan
+  adopted. f_lo without correlations is still reported.
+
+### Offer 7: S1 check of BH1 and BH2 (frozen M2_PLAN v2.2 rules, DR3 values, M1_lo = 0)
+
+Both stars clear every hard cut. This agrees with v2.2's Tier B.
+
+| Cut | BH1 (Orbital, P 185.8 d) | BH2 (AstroSpectroSB1, P 1352 d) |
+|---|---|---|
+| A2 significance > max(5, 158/√P) | 13.6 > 11.6 (thin) | 39.8 > 5 |
+| A2 gof < 25 | 0.31 | 3.07 |
+| A2 ϖ/σϖ > 20000/P | 120.0 > 107.7 (thin) | 47 > 14.8 |
+| A2 σe < 0.079 ln P − 0.244 | 0.074 < 0.169 | 0.015 < 0.326 |
+| B1 M2_min = f_lo > 3 | 6.89 | 5.41 |
+| C1 p_low ≥ 0.01 | untestable (no robust amplitude; 21 transits) | 0.138 (ratio 0.75, T = 1038 d) |
+
+**Risk: BH1 could fail C1 in DR4.** *Contaminated: this uses BH1's published spectroscopic K.*
+
+- In DR4, `rv_amplitude_robust` is filled for G_RVS ≤ 14, so BH1's C1 will probably become testable.
+- BH1's DR3 astrometric orbit predicts 2K = 163.0 km/s. The published spectroscopic value is about
+  133 km/s (K ≈ 66.7, El-Badry+2023a from memory; your K_pred 81.5 against 66.7 agrees). So the
+  ratio of observed range to predicted 2K would be about 0.82, or a little more once noise widens the
+  observed range.
+- p_low for a BH1-like orbit over T = 2005 d (`referee/prior_checks.py`, part 1):
+
+  | ratio | n = 15 | n = 20 | n = 30 | n = 40 | n = 60 |
+  |---|---|---|---|---|---|
+  | 0.80 | 0.114 | 0.054 | 0.016 | **0.0039** | **0.0004** |
+  | 0.85 | 0.170 | 0.092 | 0.030 | **0.0099** | **0.0010** |
+  | 0.90 | 0.266 | 0.161 | 0.062 | 0.025 | **0.0055** |
+
+  DR3 had 21 RV transits over 34 months, so 66 months suggests n ≈ 40 (my estimate). At that n, a
+  ratio of 0.80–0.85 gives p_low < 0.01: C1 would REFUTE BH1 in Arm A (criterion 4) and fail S1 in Arm B.
+- **Cause (independent of BH1):** C1 compares the observed range with a point estimate of 2K and
+  ignores its uncertainty. For BH1 in DR3, σ(a0)/a0 alone is 7%, so the 18% gap is about 2.5σ.
+  The new criterion 5 includes σ(K_pred); C1 does not, so C1 can fail a star that criterion 5 passes.
+- **Suggestion:**
+  - Arm A (draft, can still change): evaluate C1 at the lower bound of the predicted 2K (for example
+    the 2.275th percentile over the same correlated draws as B1), or drop C1 from CONFIRMED now that
+    criterion 5 exists.
+  - Arm B (frozen v2.2): don't change the rule. Pre-register instead that S1 may fail on BH1 through C1,
+    and that this would be the known C1 weakness, not a data problem.
+- **A2 margins:** BH1's two thin A2 margins should widen by about √2 with twice the data, unless DR4's
+  errors are inflated (for example by added jitter). I haven't quantified that. This is your review
+  point (c).
+
+### Offer 8: BH3 before release (prior knowledge only)
+
+No DR4 pre-release or BH3-paper numbers are used here. The only BH3-specific inputs are from DR3:
+no NSS solution of any type, RUWE 3.41, G 11.23, G_RVS 10.23, ϖ = 1.644 ± 0.069 mas (4%),
+rv_amplitude_robust 42.0 km/s from 21 transits.
+
+- **What DR4 might publish for it, and the outcome under the draft plan:**
+  1. Orbital or AstroSpectroSB1: counted, so it is scored on B1 (and C1 and criterion 5).
+  2. OrbitalPoorlyConstrained, OrbitalAlternative, an acceleration/jerk solution
+     (`nss_acceleration_astro`, data model §10.1), or nothing: "no orbit", so the RUWE rule applies.
+     DR3's single-star RUWE was already 3.41 over 34 months, and a longer span should show more
+     curvature. So the likely result is UNTESTABLE, not REFUTED. *Unsure:* all_source_astrometry's
+     RUWE hasn't been checked for such a source.
+- **Partial-orbit risk under B1.** If P > T, the fit mostly measures curvature, so a0 and P move
+  together (a0 ∝ P² at fixed curvature). f_lo then depends strongly on a0's significance. Generic
+  table (`prior_checks.py`, part 2; σϖ/ϖ = 4%, σ(ln P) = σ(ln a0)/2):
+
+  | a0/σ(a0) | f_lo/f, correlated (ρ = 0.95) | f needed for f_lo > 3 | f_lo/f, ρ = 0 | f needed |
+  |---|---|---|---|---|
+  | 5 | 0.32 | 9.3 | 0.21 | 14.3 |
+  | 7 | 0.47 | 6.3 | 0.35 | 8.6 |
+  | 10 | 0.59 | 5.1 | 0.48 | 6.2 |
+  | 20 | 0.73 | 4.1 | 0.67 | 4.5 |
+
+  - So a real, massive companion can get M2_min < 3 when its orbit is only partly covered, and the plan
+    would record "REFUTED (M2_min)" for it. That is a false refutation caused by width, not by mass.
+  - The correlated block matters here. Without it (or with the Thiele–Innes diagonal fallback), the
+    bar is about 1.5× higher at low significance.
+- **Suggestion (applies to every star, decided before release):** REFUTED (M2_min) only if the point
+  estimate f is also ≤ 3. If f > 3 ≥ f_lo, report "UNTESTABLE (orbit too uncertain)".
+- **C1 for BH3** has the same point-estimate problem as BH1, made worse because a partial orbit's
+  e, i and a0 are all loose. Criterion 5's z covers this; C1 does not.
+- **Note:** BH3's prediction row cites P and M2 from Gaia Collaboration, Panuzzo+2024. That paper used
+  DR4 pre-release astrometry, so recovering BH3 in DR4 tests the pipeline and our scoring on data
+  Gaia has already analysed. It isn't an independent detection. This qualifies my point 2 above.
+
+## Offer 4: review of the draft (DR4_PLAN.md 936127fe…34c70f0, dr4.py 34cb266e…f5832b4, m2.py 5ec9f207…d2b15)
+
+Reviewed 2026-11-29 from the working tree, uncommitted and not frozen. I have seen no DR4 data.
+`dr4._selfcheck()` passes here. The draft absorbs clarifications 1 and 2 and all six data-model points.
+Offers 7 and 8 above carry two rule suggestions for the plan (C1 at the 2K lower bound; REFUTED (M2_min)
+only if f ≤ 3 too). Below are your three questions, then the rest.
+
+### (a) Campbell ↔ Thiele–Innes signs: correct
+
+- `thiele_innes()` matches the DR3 convention: A = a(cos ω cos Ω − sin ω sin Ω cos i),
+  B = a(cos ω sin Ω + sin ω cos Ω cos i), F = −a(sin ω cos Ω + cos ω sin Ω cos i),
+  G = −a(sin ω sin Ω − cos ω cos Ω cos i).
+- The inverse in `dr3_as_dr4()` is right. Worked through algebraically:
+  - A + G = a(1 + cos i) cos(ω + Ω) and B − F = a(1 + cos i) sin(ω + Ω).
+  - A − G = a(1 − cos i) cos(ω − Ω) and −B − F = a(1 − cos i) sin(ω − Ω).
+  - So both arctan2 calls are correct, because 1 ± cos i ≥ 0.
+- The only remaining ambiguity is (ω, Ω) → (ω + π, Ω + π). It leaves A, B, F and G unchanged and flips
+  the sign of `rv_shape`, which the free sign of K absorbs.
+- **What matters for the verdicts:** f, f_lo and K_pred use only a0, sin i, e, P and ϖ, so they don't
+  depend on the angle conventions at all. ω enters only through the shape of the Orbital RV curve.
+
+### (b) Tp_abs: correct per the draft data model
+
+- `t_periastron` is "given relative to gaia_source.ref_epoch" (data model, nss_two_body_orbit). That
+  ref_epoch is in Julian years.
+- `obs_time_rv` in rvs_epoch_parameters_single is "Barycentric JD in TCB − 2 455 197.5", which is days
+  since J2010.0.
+- So (ref_epoch − 2010) · 365.25 + t_periastron is in the same frame, and dr4.py takes ref_epoch from
+  gaia_source, as the data model says.
+- **Risk if the conversion were wrong:** a mis-phased model fits a small K with a large χ²_ν. Scaling σ_K
+  by √χ²_ν doesn't save it. For BH1 at a quarter-period phase error, I estimate K ≈ 0 with
+  σ_K ≈ 10 km/s, so z ≈ −7 and the ratio is below 0.5: a false FAIL.
+- A spurious orbit (the star doesn't move) instead gives K ≈ 0 with χ²_ν ≈ 1.
+- **Optional suggestion:** FAIL needs χ²_ν ≲ 3 as well. Otherwise report "untestable (model fits the
+  RVs badly)". This separates "the star doesn't move" from "the model is mis-phased" without touching
+  the BH1 numbers.
+
+### (c) A2 thresholds unchanged on DR4: acceptable as stated, but say which way they lean
+
+- `gof` is the same F2 statistic as DR3's goodness_of_fit (data model), so `gof < 25` means the same
+  thing.
+- DR4 `significance` is a0/σ(a0) for astrometric binaries, with σ including astrometric_jitter. For
+  spectroscopic binaries it is K/σ_K. Which one applies to AstroSpectroSB1 isn't stated. In DR3, ASB1
+  significance wasn't a0/σ either (offer 2). For BH2 this doesn't matter (39.8 against a cut of 5).
+- Halbwachs+2023 tuned 158/√P and 20000/P on DR3's 34 months. With about twice the epochs, a given orbit
+  gets about √2 more significance and ϖ/σϖ, so unchanged cuts are looser in effect. I'd expect
+  Arm B to let through more false positives per true one than DR3 did. **Suggestion:** say this in
+  "How to read" for Arm B. Re-tuning isn't needed.
+
+### Other points
+
+1. **The criterion 5 ratio of 0.5 was chosen with BH1's published K in view.** The plan says so, which is
+   enough. It makes criterion 5 a test of "does the star move at all", which suits its purpose (catching
+   spurious orbits).
+2. **C1 in Arm A is now the weaker of the two RV tests.** It has no σ(2K), while criterion 5 has one.
+   See offer 7: it can REFUTE BH1.
+3. **Column existence.** I checked every column dr4.py names against its table in the draft data model:
+   nss_two_body_orbit (all 20), all_source_astrometry, all_source_photometry, ap_xp, all_source_rvs,
+   rvs_epoch_parameters_single (§17.2, DataLink) and dr3_neighbourhood. None is missing.
+   (`gaia_source.ref_epoch` is documented, but I didn't confirm it under gaia_source's own header.)
+4. **The epoch-RV fetch** (`Gaia.load_data(..., data_release="Gaia DR4")`) depends on astroquery's DR4
+   DataLink naming, which can't be tested before release. A failure is caught and logged as a deviation,
+   so the check becomes untestable. That's the right failure mode. Note the plan then can't REFUTE
+   through criterion 5 at all.
+5. **m2.py hooks.** For DR3 rows, `getattr(row, "rho_*", 0.0)` returns 0 and the Thiele–Innes path still
+   overrides ρ(ϖ, a0), so v2.2 is unchanged (you report byte-identical outputs; I didn't re-run them,
+   because that writes to results/).
+6. **Minor.** `arm_a` uses `src.loc[i4]`. If a joined table ever returns two rows for one source, this
+   becomes a DataFrame and the run stops. That's a safe failure, but a confusing one on release day.
+
+### Verdict
+
+Fine to freeze from my side once you've decided on the C1 point (offer 7) and the M2_min / partial-orbit
+point (offer 8). The other suggestions are optional. I'll re-review the frozen text by sha256 and commit.
+
+### Status after the user's decisions (2026-11-29)
+
+- User decisions, as relayed by the main agent:
+  - C1 fails only if p_low < 0.01 **and** ratio < 0.5, in both arms (Arm B through `c1_ratio`, logged as a
+    change from v2.2).
+  - In Arm A, f > 3 ≥ f_lo is UNTESTABLE ("orbit too uncertain"), and REFUTED on mass needs f ≤ 3.
+- Offer 4 points adopted: the χ²_ν > 3 guard on criterion 5, the Arm B false-positive line, the
+  unique-index assert, and the Panuzzo caveat.
+- **Reproduced:** BH1-like p_low at e = 0.49 and ratio 0.82: 0.088 / 0.029 / 0.010 / 0.0012 at
+  n = 20 / 30 / 40 / 60. The main agent has 0.086 / 0.030 / 0.009 / 0.001.
+- `dr4_score.py` now has the C1 guard and the mass rule, with self-check asserts for both. The DR3
+  dry-run verdicts are unchanged.
+- Criterion 5 is not in my scorer yet (offer 5). I'll implement it from the frozen text.

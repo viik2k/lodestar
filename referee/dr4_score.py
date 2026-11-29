@@ -97,7 +97,7 @@ def orbit_numbers(o):
     return f, lo, lo_c, math.sin(math.radians(inc)), src
 
 
-def score(dr3_id, match, nss, gs, rvs, use_corr=False):
+def score(dr3_id, match, nss, gs, rvs, use_corr=True):  # DR4_PLAN draft: verdict on correlated f_lo
     name, P3 = STARS[dr3_id]
     out = dict(star=name, dr3_source_id=dr3_id, dr4_source_id="", solution_type="", P3=P3, P4="", f="",
                f_lo="", f_lo_corr="", a0_from="", p_low="", ruwe="", verdict="", note="")
@@ -119,11 +119,14 @@ def score(dr3_id, match, nss, gs, rvs, use_corr=False):
     P4, e = num(o, "period"), num(o, "eccentricity")
     out.update(solution_type=o["solution_type"], P4=P4, f=f, f_lo=lo, f_lo_corr=lo_c, a0_from=src)
     m2_min = lo_c if use_corr and not math.isnan(lo_c) else lo  # M1_lo = 0, so M2_min = f_lo
-    fails = []
+    fails, loose = [], False
     if P3 is not None and abs(P4 - P3) / P3 >= (0.10 if P3 < T3 else 0.25):
         fails.append("period")
-    if not m2_min > 3:
-        fails.append("M2_min")
+    if not m2_min > 3:  # user decision 2026-11-29: REFUTED on mass needs f <= 3 too
+        if f <= 3:
+            fails.append("M2_min")
+        else:
+            loose = True
     rv = next((r for r in rvs if int(r["source_id"]) == sid), {})
     amp, n = num(rv, "rv_amplitude_robust"), num(rv, "rv_nb_stat_transits_robust")
     if not math.isnan(amp) and n >= 2:
@@ -131,12 +134,20 @@ def score(dr3_id, match, nss, gs, rvs, use_corr=False):
         a0 = a0 if not math.isnan(a0) else (f * (P4 / 365.25) ** 2) ** (1 / 3) * plx
         twoK = 2 * 2 * math.pi * 4.7405 * (a0 / plx) * sini / ((P4 / 365.25) * math.sqrt(1 - e * e))
         out["p_low"] = p_low(P4, e, int(n), amp / twoK, T=T4)
-        if out["p_low"] < 0.01:
+        if out["p_low"] < 0.01 and amp / twoK < 0.5:  # user decision 2026-11-29: C1 guard
             fails.append("C1")
     notes = [] if not (lo_c == lo_c) or (lo > 3) == (lo_c > 3) else ["f_lo with/without correlations straddle 3"]
-    if name == "rank 19" and not fails and f > 33:
+    if name == "rank 19" and not fails and not loose and f > 33:
         notes.append("orbit reproduced, mass implausible")
-    return {**out, "verdict": "REFUTED (" + ", ".join(fails) + ")" if fails else "CONFIRMED", "note": "; ".join(notes)}
+    if fails:
+        verdict = "REFUTED (" + ", ".join(fails) + ")"
+    elif loose:
+        verdict = "UNTESTABLE"
+        notes.append("orbit too uncertain (f > 3 >= f_lo)")
+    else:
+        verdict = "CONFIRMED"
+    # ponytail: criterion 5 (RV-curve check) not implemented here yet (offer 5)
+    return {**out, "verdict": verdict, "note": "; ".join(notes)}
 
 
 def main(d):
@@ -167,6 +178,9 @@ def _selfcheck():
     assert sc([{**bh1, "period": "250"}]) == "REFUTED (period)"
     assert sc([{**bh1, "semi_major_axis": "1.0"}]).startswith("REFUTED (M2_min")
     assert sc([bh1], rvs=[dict(source_id="1", rv_amplitude_robust="1", rv_nb_stat_transits_robust="30")]) == "REFUTED (C1)"
+    # C1 guard: ratio 0.82 at n = 60 has p_low < 0.01 but ratio >= 0.5, so it passes
+    assert sc([bh1], rvs=[dict(source_id="1", rv_amplitude_robust="125", rv_nb_stat_transits_robust="60")]) == "CONFIRMED"
+    assert sc([{**bh1, "semi_major_axis_error": "0.75"}]) == "UNTESTABLE"  # f 11.5 > 3 >= f_lo: too uncertain
     assert sc([{**bh1, "solution_type": "OrbitalAlternative"}]) == "UNTESTABLE"  # not counted, RUWE 8
     assert sc([], gs=[dict(source_id="1", ruwe="1.1")]) == "REFUTED"
     assert sc([bh1], m=[{**match[0], "magnitude_difference": "0.5"}]) == "UNTESTABLE"
