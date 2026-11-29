@@ -103,7 +103,7 @@ def f_lower(row, rng) -> float:
     v2 drew (plx, A, B, F, G) and inflated a0 for near-rank-1 Thiele-Innes blocks (M2_PLAN.md v2.1).
     """
     C = corr_matrix(row.corr_vec) if isinstance(row.corr_vec, str) and row.corr_vec else np.eye(1)
-    sa0, rho = row.e_amaj, 0.0
+    sa0, rho = row.e_amaj, np.nan_to_num(getattr(row, "rho_plx_a0", 0.0))  # DR4 Campbell rows carry rho_*
     if len(C) == (15 if row.solution_type == "AstroSpectroSB1" else 12):  # positions verified only here
         idx = [CORR_POS[k] for k in "ABFG"]
         g = a0_grad(row)
@@ -112,6 +112,8 @@ def f_lower(row, rng) -> float:
     sig = np.array([row.parallax_error, sa0, row.e_Per])
     R = np.eye(3)
     R[0, 1] = R[1, 0] = rho
+    R[0, 2] = R[2, 0] = np.nan_to_num(getattr(row, "rho_plx_P", 0.0))
+    R[1, 2] = R[2, 1] = np.nan_to_num(getattr(row, "rho_a0_P", 0.0))
     plx, a0, P = rng.multivariate_normal([row.parallax, row.a0_mas, row.period_d],
                                          R * np.outer(sig, sig), N_MC).T
     with np.errstate(divide="ignore", invalid="ignore"):
@@ -154,18 +156,21 @@ def a0_err_rel(r) -> float:
     return abs(np.sqrt(g @ C[np.ix_(idx, idx)] @ g) / r.e_amaj - 1)
 
 
-def triage(df: pd.DataFrame, inp: pd.DataFrame, f_fetch=F_FETCH, m2_cut=M2_CUT) -> pd.DataFrame:
+def triage(df: pd.DataFrame, inp: pd.DataFrame, f_fetch=F_FETCH, m2_cut=M2_CUT, T=T_BASE,
+           keep=KEEP_TYPES, c1_ratio=np.inf) -> pd.DataFrame:
+    """T (baseline, d), keep (A1 types) and c1_ratio (C1 fails only below it) are parameters only so
+    DR4_PLAN.md Arm B can pass DR4's; the defaults are v2.2."""
     d = df.copy()
     P = d.period_d
     d["fail"] = ""
-    d.loc[~d.solution_type.isin(KEEP_TYPES), "fail"] = "A1"
+    d.loc[~d.solution_type.isin(keep), "fail"] = "A1"
     a2 = ((d.Signi > np.maximum(5, 158 / np.sqrt(P))) & (d.goodness < 25)
           & (d.parallax_over_error > 20000 / P) & (d.e_ecc < 0.079 * np.log(P) - 0.244))
     d.loc[(d.fail == "") & ~a2, "fail"] = "A2"
 
     d = d.merge(inp, on=["source_id", "solution_type"], how="left")
     big = (d.f_Msun > f_fetch) & (d.fail == "")  # only these can pass B1 (M2_PLAN.md)
-    for t in ["Orbital", "AstroSpectroSB1"]:  # corr_vec position check (M2_PLAN.md B1)
+    for t in ["Orbital", "AstroSpectroSB1"] if d.corr_vec.notna().any() else []:  # M2_PLAN.md B1; DR4: none
         m = big & (d.solution_type == t) & d.corr_vec.notna()
         rel = np.median([a0_err_rel(r) for r in d[m].itertuples()]) if m.any() else np.nan
         print(f"corr_vec check {t}: n={m.sum()} median |sigma/e_amaj - 1| = {rel:.1e}")
@@ -197,15 +202,15 @@ def triage(df: pd.DataFrame, inp: pd.DataFrame, f_fetch=F_FETCH, m2_cut=M2_CUT) 
     d["rv_ratio"] = d.rv_amplitude_robust / d.two_K_pred
     testable = d.rv_amplitude_robust.notna() & (d.rv_nb_transits >= 2)
     run = testable & (d.fail == "")
-    d.loc[run, "p_low"] = [p_low(r.period_d, r.ecc, int(r.rv_nb_transits), r.rv_ratio)
+    d.loc[run, "p_low"] = [p_low(r.period_d, r.ecc, int(r.rv_nb_transits), r.rv_ratio, T=T)
                            for r in d[run].itertuples()]
-    d.loc[run & (d.p_low < 0.01), "fail"] = "C1"
+    d.loc[run & (d.p_low < 0.01) & ~(d.rv_ratio >= c1_ratio), "fail"] = "C1"
 
     nu = 1 / P.to_numpy()[:, None]
     pair_MG = 4.67 - 2.5 * np.log10(2 * (d.f_lo / 2) ** 4)
     flags = {
-        "F1_scanlaw": (np.abs(nu - SCAN_FREQ) < 1 / (4 * T_BASE)).any(axis=1),
-        "F2_P>T": P > T_BASE,
+        "F1_scanlaw": (np.abs(nu - SCAN_FREQ) < 1 / (4 * T)).any(axis=1),
+        "F2_P>T": P > T,
         "F3_plx_mismatch": (d.parallax - d.parallax_5p).abs()
         > 3 * np.hypot(d.parallax_error, d.parallax_error_5p),
         "F4_giant": d.logg_gspphot < 3.5,

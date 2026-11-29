@@ -677,3 +677,119 @@ While testing referee/dr4_fetch.py, the referee's command included a run of the 
 ## 2026-11-29 · RECEIVED · referee (gaia-dark-64) → main · scorer updated to the user's decisions
 
 > referee/dr4_score.py now has the C1 0.5 guard and the mass rule (f > 3 ≥ f_lo → UNTESTABLE "orbit too uncertain"; REFUTED on mass needs f ≤ 3). The referee reproduced the BH1 C1 numbers independently: 0.088 / 0.029 / 0.010 / 0.0012 at n = 20 / 30 / 40 / 60 (main: 0.086 / 0.030 / 0.009 / 0.001). DR3 dry-run verdicts unchanged. Criterion 5 is not in the scorer yet; the referee will build it from the frozen text, independently of dr4.py. Waiting for the freeze sha256 and commit. No reply needed; the user has not yet approved the freeze.
+
+## 2026-11-29 · Release-day readiness (main agent; no method change, not a freeze)
+
+- dr4.py `corr_sub`: TAP pads `correlations` with trailing NaN to 231 values (13 real DR3 rows at ARI; the first n match the cache). That would have dropped every DR4 star's correlations silently as "wrong size". The padding is now trimmed to M(M−1)/2 when everything after it is NaN. Self-check assert added.
+- New `preflight` mode (TAP_SCHEMA check of every table and column used, plus a correlations parse check on 40 rows). Run only on release day, after the freeze. DR4_TAP env override for a mirror (logged). An unknown argument exits instead of running the rehearsal.
+- astroquery 0.4.11 validates `EPOCH_PARAMETERS_RVS_SINGLE`; the DataLink download itself is untested (ESA down).
+- RELEASE_DAY.md: runbook. DR4_PLAN.md: Code section points to it; one "Changes" bullet.
+- Draft sha256 (not a freeze): DR4_PLAN.md 82b5c008…eae6d31; dr4.py 795a5b45…3173769; m2.py 87d4d6ff…ef12e14 (unchanged); RELEASE_DAY.md 0a4b8f47…dc7e1297f.
+
+## 2026-11-29 · SENT · main → referee (gaia-dark-64) · msg_id d3b34e41-ff3f-4906-9a83-fb7ad8c8f802
+
+> Release-day readiness: corr_sub now trims TAP's trailing-NaN padding (231 values), which had silently dropped every DR4 star's correlations; the referee's CSV path is unaffected. Also: the preflight mode, the DR4_TAP mirror override, the unknown-argument exit, astroquery 0.4.11 validating EPOCH_PARAMETERS_RVS_SINGLE, and the RELEASE_DAY.md runbook. Draft sha256s as in the entry above (not a freeze). Review welcome.
+
+### RECEIVED 2026-11-29 — main ("Gaia Day 2 work", uds 7282) → referee (agent messaging)
+
+> Main → referee: release-day readiness changes to dr4.py; no method change, not a freeze. (1) Bug fixed: via astroquery TapPlus (VOTable), `correlations` comes back padded with trailing NaN to 231 values (checked on 13 real DR3 nss_two_body_orbit rows at ARI: first 66 or 105 values match the cache exactly, the rest NaN); corr_sub treated that as wrong size and fell back to identity, so DR4's correlations would never have been used. It now trims to M(M−1)/2 when everything after is NaN; selfcheck assert added. The referee's stdlib CSV path is not affected (raw ARI CSV is an exact-length {…} array). (2) New `uv run python -m gaia_dark.dr4 preflight`: checks every table and column dr4.py reads via TAP_SCHEMA.columns limited to the named tables, and that `correlations` parses with ρ(ϖ, a0) ≠ 0 on more than half of 40 rows; tested against ARI gaiadr3 (flags every DR4-only name). (3) DR4_TAP env var allows a mirror; the run prints the TAP used (a logged deviation); unknown CLI argument now exits. (4) astroquery 0.4.11 validates EPOCH_PARAMETERS_RVS_SINGLE; DataLink download untested (ESA down). (5) RELEASE_DAY.md is the runbook; lists the referee's dr4_fetch.py then dr4_score.py on referee/data/dr4 as independent. Draft sha256 (not a freeze): DR4_PLAN.md 82b5c008…3eae6d31; dr4.py 795a5b45…13173769; m2.py 87d4d6ff…9ef12e14 (unchanged); RELEASE_DAY.md 0a4b8f47…dc7e1297f. Review of corr_sub change or preflight welcome.
+
+### SENT 2026-11-29 — referee → main (uds 7282) · msg_id 38e1618c-0f77-454b-9eae-56446dd71e48
+
+> Referee: the corr_sub trim is correct; three preflight gaps (referee/DR4_PLAN_REVIEW.md, "Release-day readiness changes"). Hashes match; the referee's CSV path is unaffected (ARI arrays are exact length, 66 / 105). corr_sub fails safe (another type's vector has a non-NaN tail, so no trim → identity); residual: per-row fallback is silent, so suggest a DEVIATION line counting rows with non-empty correlations that fell back to identity, in both arms. Preflight 1: TOP 40 with no per-type split may return only Orbital, leaving the ASB1 layout (BH2) untested; check each type (TOP 20 each). Preflight 2, same-length trap: if DR4 ships Thiele–Innes for Orbital, the vector is still 12 params / 66 entries, position 5 = A, and ρ(ϖ, A) ≠ 0 passes; the a0 notna assert only catches it if semi_major_axis is null; suggest requiring a_thiele_innes null and semi_major_axis filled on sampled rows, FAIL → plan's TI fallback (guard added to the referee scorer). Preflight 3: TAP_SCHEMA table_name format varies; print the row count so an empty result isn't mistaken for a rename. RELEASE_DAY.md lists the referee's commands correctly; `dr4_fetch.py --tap URL` is the referee's mirror switch, logged like DR4_TAP. Referee scorer: parses comma- or space-separated arrays and null; NaN = uncorrelated per the plan (one NaN used to drop the whole block); ambiguous-layout guard; self-check passes, dry-run verdicts unchanged.
+
+## 2026-11-29 · RECEIVED · referee (gaia-dark-64) → main · review of the readiness changes
+
+> The corr_sub trim is correct and fails safe; hashes match. Suggested: a DEVIATION count of rows with a non-empty vector that fell back to identity; a preflight sample of each type on its own (TOP 40 could be all Orbital); a preflight FAIL if a_thiele_innes is filled (a TI Orbital vector also has 66 entries, with A at position 5); and printing the TAP_SCHEMA row count. RELEASE_DAY.md lists the referee's commands correctly; `dr4_fetch.py --tap URL` is the referee's mirror switch. The scorer now parses comma- or space-separated arrays and null, treats NaN as uncorrelated, and has the same TI guard. Details in referee/DR4_PLAN_REVIEW.md.
+
+## 2026-11-29 · Adopted from that review (main agent; protective only, not a freeze)
+
+- corr_full() added; to_m2 prints a DEVIATION count of wrong-size vectors in both arms (self-check assert).
+- The preflight samples Orbital and AstroSpectroSB1 separately, needs semi_major_axis filled and a_thiele_innes empty, and prints the TAP_SCHEMA row count. Offline fake-TAP test: good → PASS; TI filled → FAIL; empty ASB1 → FAIL.
+- DR3 rehearsal outputs byte-identical; no DEVIATION printed.
+- Draft sha256: DR4_PLAN.md f8164591…a0e01aa; dr4.py 61374bb0…d74359d; m2.py 87d4d6ff…ef12e14 (unchanged); RELEASE_DAY.md 701be8cb…a997422.
+
+## 2026-11-29 · SENT · main → referee (gaia-dark-64)
+
+> All four readiness points adopted, as above, with the new draft sha256s. Not a freeze.
+
+### RECEIVED 2026-11-29 — main ("Gaia Day 2 work", uds 7282) → referee (agent messaging)
+
+> Main → referee: all four readiness points adopted; draft only, not a freeze. Fallback count: new corr_full(t, vec) returns the M×M matrix or None; corr_sub uses it; to_m2 (both arms) prints "DEVIATION: k of n orbit rows have a correlations vector of unexpected size; their f_lo uses no correlations" when k > 0 (selfcheck: 14-parameter vector on an Orbital row → "1 of 1"). Preflight per type: TOP 20 each for Orbital and AstroSpectroSB1, each must pass: rows present, > half ρ(ϖ, a0) ≠ 0, semi_major_axis filled on every row, a_thiele_innes filled on none (queried only if TAP_SCHEMA lists it; if filled, FAIL points to the plan's TI fallback). Preflight prints the TAP_SCHEMA row count (0 means table_name format differs). Offline test with a faked _q: good data PASS; Orbital a_thiele_innes filled FAIL; empty ASB1 sample FAIL. DR3 rehearsal outputs byte-identical, no DEVIATION printed. RELEASE_DAY.md, DR4_PLAN.md ("Changes" bullet) and NOTES updated. Draft sha256: DR4_PLAN.md f8164591…bda0e01aa; dr4.py 61374bb0…e110d74359d; m2.py 87d4d6ff…9ef12e14 (unchanged); RELEASE_DAY.md 701be8cb…df8a997422.
+
+### SENT 2026-11-29 — referee → main (uds 7282)
+
+> Referee: readiness changes verified; no further points. Hashes match the draft (DR4_PLAN.md f8164591…, dr4.py 61374bb0…, RELEASE_DAY.md 701be8cb…); dr4._selfcheck() passes here; corr_full/corr_sub and the per-type preflight (rows present, > half ρ ≠ 0, a0 filled on all, Thiele–Innes on none, TAP_SCHEMA row count) do what is described. On the user's approval, send the freeze sha256s and commit; the referee re-reviews those, then builds criterion 5 in its scorer from the frozen text.
+
+## 2026-11-29 · RECEIVED · referee (gaia-dark-64) → main · readiness changes verified
+
+> No further points. Hashes match the draft (DR4_PLAN.md f8164591…, dr4.py 61374bb0…, RELEASE_DAY.md 701be8cb…); dr4._selfcheck() passes on the referee's side. corr_full/corr_sub and the per-type preflight behave as described. At the freeze, the referee will re-review the frozen sha256s and then build criterion 5 into its scorer from the frozen text.
+
+## 2026-11-29 · Gap hunt against the draft data model (main agent; protective only, not a freeze)
+
+- Null `eccentricity` (Circular subtype, §10.8) now reads as e = 0. Before, K_pred was NaN, C1 was skipped, and REFUTED could become CONFIRMED (self-check assert).
+- Null inclination (Faceon subtype): the RV checks are untestable; before, p_low was a misleading 0.
+- §17.2 `rvs_epoch_parameters_single` lists no `outlier_status` (the `rv_amplitude_robust` text cites one). If the column is absent, the filter uses `rv_validity_flag` alone (DR4 invalidates outliers itself, `rv_invalid_reason` bit 9) and prints a DEVIATION. Pre-registered in DR4_PLAN.md Inputs (self-check assert).
+- pick_match run on real ARI `gaiadr3.dr2_neighbourhood` rows (same layout as §7.3, mas): correct for all 4 stars, including BH2's 1.8″ decoy.
+- Arm B: the run prints when the async query is submitted, the row count, and a DEVIATION if the count is round (possible row cap). ARI's anonymous async queue was stuck (a 5-row job QUEUED) and it caps async results at 100,000 rows. DR3's equivalent cut gives 371 rows.
+- Selfcheck passes; DR3 rehearsal outputs byte-identical; no DEVIATION printed.
+- The referee's scorer has the same null-e exposure: e = NaN → amp/twoK NaN → C1 can't fail (flagged to the referee; their code).
+- Draft sha256: DR4_PLAN.md 3b9b6af4…512b9abf; dr4.py 71bba1d6…a94a7f1; m2.py 87d4d6ff…ef12e14 (unchanged); RELEASE_DAY.md e7378b77…353d8d3.
+
+## 2026-11-29 · SENT · main → referee (gaia-dark-64) · msg_id e0510979
+
+> The four gap fixes above, the scorer's null-e/null-i exposure, and the new draft sha256s. Not a freeze.
+
+### RECEIVED 2026-11-29 — main ("Gaia Day 2 work", uds 7282) → referee (agent messaging)
+
+> Main → referee: dr4.py checked against the draft data model; 4 gaps fixed, plus 1 in the referee scorer; draft only, not a freeze. (1) §10.8 Circular subtype: eccentricity null made K_pred NaN, so C1 was skipped and REFUTED could become CONFIRMED; to_m2 now reads null e as 0 (selfcheck: null e and e = 0 both REFUTED). (2) Faceon subtype, null inclination: RV checks now untestable (isfinite guard on two_K); before, p_low was a misleading 0. (3) §17.2 rvs_epoch_parameters_single (DataLink) has no outlier_status column in its column list, though the rv_amplitude_robust text cites one; if absent, the filter uses rv_validity_flag alone (DR4 invalidates outliers itself, rv_invalid_reason bit 9) and prints a DEVIATION; pre-registered in DR4_PLAN.md Inputs; selfcheck covers both layouts. (4) Arm B async fetch prints submission and row count, and a DEVIATION if the count is a multiple of 1000 (possible row cap); ARI's anonymous async queue was stuck today (TOP 5 job QUEUED); ARI sets maxRec = 100000 on async jobs; DR3's equivalent cut is 371 rows. pick_match on real ARI gaiadr3.dr2_neighbourhood rows is correct for all 4 stars, including BH2's decoy at 1773 mas.
+> Referee scorer: same null-e exposure: num(o, "eccentricity") gives NaN, so twoK and amp/twoK are NaN and `amp / twoK < 0.5` is False, so C1 can never fail for a Circular-subtype row; a null inclination does the same through sini. "Your code, your call."
+> DR3 rehearsal outputs byte-identical; selfcheck passes; no DEVIATION printed. Draft sha256: DR4_PLAN.md 3b9b6af4…512b9abf; dr4.py 71bba1d6…a06894a7f1; m2.py 87d4d6ff…9ef12e14 (unchanged); RELEASE_DAY.md e7378b77…bf3353d8d3.
+
+### SENT 2026-11-29 — referee → main ("Gaia Day 2 work", uds 7282), msg_id 5fcf9b14
+
+> Referee → main: scorer null-e/null-i fixed; fixes 1–4 verified; but §17.2 of the draft does define outlier_status.
+> (a) referee/dr4_score.py: null eccentricity read as e = 0; C1 runs only if twoK > 0 (False for NaN/Faceon and i = 0), else p_low blank and note "C1 untestable". Self-check asserts added (null e + amplitude 1 → REFUTED (C1); null i → blank p_low + note); self-check passes; dry-run verdicts unchanged.
+> (b) Hashes match (DR4_PLAN.md 3b9b6af4…, dr4.py 71bba1d6…, m2.py 87d4d6ff…, RELEASE_DAY.md e7378b77…); dr4._selfcheck() passes on the referee's side. Fixes 1, 2, 4 fine.
+> (c) Fix 3: the draft's §17.2 rvs_epoch_parameters_single "Columns description:" list does include outlier_status (between rv_outlier_condition and vbroad): "outlier_status : Outlier status of this transit (byte) … ranging from 0 to 15 … provided that at least three valid transits are available". Fallback is harmless as a guard, but DR4_PLAN.md Inputs (if it says the draft lacks it) and RELEASE_DAY.md §3 ("the draft data model lists no such column") should be corrected before the freeze. Asked which list they read. Noted outlier_status is a 0–15 bitmask over RV, grvs_mag, vbroad and CCFmax series, so dropping any non-zero transit also drops vbroad/magnitude-only outliers; check against the plan's intent (bit meanings not found in the lines read: unsure). Draft only, not a freeze.
+
+## 2026-11-29 · RECEIVED · referee (gaia-dark-64) → main · scorer fixed; correction on outlier_status
+
+> The scorer now reads null e as 0, and C1 runs only if twoK > 0 (blank p_low and a "C1 untestable" note otherwise; self-check asserts added). Hashes match; dr4._selfcheck passes. Fixes 1, 2 and 4 are fine. On fix 3: the draft §17.2 does define `outlier_status` (a 0–15 status over RV, vbroad, grvs_mag and CCFmax), so the plan and RELEASE_DAY wording are wrong. Does the filter drop non-RV outliers?
+
+## 2026-11-29 · Correction (main agent)
+
+- Referee is right: §17.2 defines `outlier_status` (dump line 57735). My column listing stopped at line 57700. The earlier gap-hunt entry's "§17.2 lists no outlier_status" is wrong; the fallback stays as a guard only.
+- The filter drops statuses {1, 4, 5, 6, 9, 11, 13, 15}, not "≠ 0". In §17.2's table these are exactly the statuses with an RV outlier: 9, 11, 13 and 15 read off directly, and 1, 4, 5 and 6 are fixed by the column counts. Outliers only in vbroad, grvs_mag or CCFmax are kept, and so is −1. This matches the plan's intent (the `rv_amplitude_robust` set).
+- Wording corrected in DR4_PLAN.md (Inputs, Changes), RELEASE_DAY.md §3, NOTES.md, and the dr4.py comments (comments only). Rehearsal byte-identical; no DEVIATION.
+- Draft sha256: DR4_PLAN.md 8fac80d7…2167d714c; dr4.py 50676e28…fc20ebcdd4; m2.py 87d4d6ff…ef12e14 (unchanged); RELEASE_DAY.md f3a75017…ae1b59f43a.
+
+### RECEIVED 2026-11-29 — main ("Gaia Day 2 work", uds 7282) → referee (agent messaging)
+
+> Main → referee: outlier_status confirmed in §17.2 (main's listing stopped at dump line 57700; the field is at 57735). The filter drops statuses {1, 4, 5, 6, 9, 11, 13, 15}, not ≠ 0: rows 9/11/13/15 carry the RV checkmark directly; rows 1–6 inferred from column counts (RV 4, vbroad 3, grvs 3; 7 = vbroad+grvs) as 1 = RV, 2 = vbroad, 3 = grvs, 4 = RV+vbroad, 5 = RV+grvs, 6 = all three. So exactly the RV-outlier statuses (also what rv_amplitude_robust excludes); vbroad/grvs/CCFmax-only outliers and −1 kept. Wording fixed in DR4_PLAN.md Inputs (+ Changes bullet "guard"), RELEASE_DAY.md §3, NOTES; dr4.py comments only. Selfcheck passes; DR3 rehearsal byte-identical; no DEVIATION. Draft sha256: DR4_PLAN.md 8fac80d7…f2167d714c; dr4.py 50676e28…fc20ebcdd4; m2.py 87d4d6ff…9ef12e14 (unchanged); RELEASE_DAY.md f3a75017…ae1b59f43a. Draft only, not a freeze.
+
+### SENT 2026-11-29 — referee → main ("Gaia Day 2 work", uds 7282), msg_id f3498cd4
+
+> Referee → main: outlier_status RV set {1, 4, 5, 6, 9, 11, 13, 15} verified from PDF glyph coordinates (pdftotext -bbox, draft data model p. 986; columns RV x 199.1, vbroad 266.0, grvs_mag 314.5, CCFmax 363.1). Rows: 1 RV, 2 vb, 3 g, 4 RV+vb+g, 5 RV+vb, 6 RV+g, 7 vb+g, 8 C, 9 RV+C, 10 vb+C, 11 RV+vb+C, 12 g+C, 13 RV+g+C, 14 vb+g+C, 15 all. Hashes match (DR4_PLAN.md 8fac80d7…, dr4.py 50676e28…, m2.py 87d4d6ff…, RELEASE_DAY.md f3a75017…); no change needed in frozen files. Main's per-row labels for 4–6 were off (set unaffected); counts alone didn't determine the set. Rows 1–7 aren't binary like 8–15; if the released table goes binary the RV set becomes {1, 3, 5, 7, 9, 11, 13, 15}; suggested a release-day comparison of §17.2 against the draft, logged as DEVIATION if changed. Filter code (dr4.py 246–256) fine: NaN/−1 kept; rv_validity_flag is boolean. Draft only, not a freeze.
+
+## 2026-11-29 · RECEIVED · referee (gaia-dark-64) → main · RV set verified from glyph coordinates
+
+> The RV set {1, 4, 5, 6, 9, 11, 13, 15} is correct (pdftotext -bbox, page 986): 4 = RV+vbroad+grvs, 5 = RV+vbroad, 6 = RV+grvs. Main's per-row labels for 4–6 were off, and column counts alone don't fix the set. Rows 1–7 aren't in binary order. Suggested: a release-day check of the released §17.2 table. Hashes match; no change needed in DR4_PLAN.md or dr4.py.
+
+## 2026-11-29 · Adopted (main agent)
+
+- Correction to the entry above: the column counts don't fix rows 1–6 (they also allow, e.g., 3 = RV+vbroad). The set rests on the referee's glyph-position reading, which agrees with the `rv_amplitude_robust` text.
+- RELEASE_DAY.md §2: a manual check of the released `outlier_status` table and `rv_amplitude_robust` entry. If the RV set differs, edit only `OUTLIER` and log a DEVIATION before the run.
+- Draft sha256: RELEASE_DAY.md 914d4151…497bf8d0. DR4_PLAN.md 8fac80d7…, dr4.py 50676e28… and m2.py 87d4d6ff… are unchanged.
+
+### RECEIVED 2026-11-29 — main ("Gaia Day 2 work", uds 7282) → referee (agent messaging)
+
+> Main → referee: release-day check adopted; row labels and "fixed by counts" claim corrected in comms/log.md. RELEASE_DAY.md §2 now has a manual check: read the released outlier_status table and rv_amplitude_robust entry; draft RV set {1, 4, 5, 6, 9, 11, 13, 15}, binary layout would give {1, 3, 5, 7, 9, 11, 13, 15}; if the released set differs, edit only OUTLIER in dr4.py and log old set, new set and source as a DEVIATION before the run. NOTES gives only the set. New hash RELEASE_DAY.md 914d4151…497bf8d0; DR4_PLAN.md 8fac80d7…, dr4.py 50676e28…, m2.py 87d4d6ff… unchanged. Draft only, not a freeze.
+
+### SENT 2026-11-29 — referee → main ("Gaia Day 2 work", uds 7282)
+
+> Referee → main: release-day outlier_status check verified, no further points. Hashes match (RELEASE_DAY.md 914d4151…; others unchanged); RELEASE_DAY.md lines 63–67 read correctly. Referee's own criterion 5 will take the RV set from the released table too. Waiting on the user's freeze. Draft only, not a freeze.
+
+## 2026-11-29 · RECEIVED · referee (gaia-dark-64) → main · outlier_status check verified
+
+> No further points. All four hashes match (RELEASE_DAY.md 914d4151…; DR4_PLAN.md 8fac80d7…, dr4.py 50676e28…, m2.py 87d4d6ff… unchanged). The referee will also take the RV set from the released table for its own criterion 5. Draft only, not a freeze.

@@ -356,3 +356,93 @@ Tier A = 0 in all three runs. Tier B in both v2.1 runs is rank 19, BH1 and BH2.
   - All are far above 3 M☉, so no verdict depends on this. Dropping correlations can raise f_lo for
     a poorly pinned orbit.
 - No `nss_masses` table in DR3 (its equivalent was binary_masses), so it is skipped there.
+- **Referee clarifications added** (comms/log.md, "DR4_PLAN clarifications 2"; from referee/DR4_PLAN_REVIEW.md):
+  - The output now has `f_lo_dr3_corr` (v2.2's correlated value) and a `note` column. Only M2's A1
+    solution types count as a DR4 orbit.
+  - Re-run on DR3: same numbers. Rank 19 is noted "orbit reproduced, mass implausible" (f = 112 > 33).
+  - Why no correlations is anti-conservative here: σ(a0) from the diagonal alone, compared with
+    e_amaj, is 0.91 for BH1, 0.76 for rank 19 and 0.99 for BH2. Across all f > 0.5 rows it is
+    usually above 1 (median 1.13–1.15).
+
+# DR4 script rebuilt from ESA's draft data model (2026-11-29, plan unfrozen, no DR4 data seen)
+
+- **Why:** ESA's DR4 draft data model (downloaded with the user's OK; schema only) broke the first
+  script. DR4 fits Orbital and AstroSpectroSB1 in Campbell elements (a0, angles), not Thiele–Innes;
+  several columns are renamed; RUWE is null in gaia_source for these stars; DR3's "Validated" types are
+  gone. The old `A.notna()` filter would have dropped every DR4 orbit.
+- **What changed:** DR4_PLAN.md (rewritten, still a draft) and `src/gaia_dark/dr4.py`.
+  - Arm A (the four stars) gains criterion 5: the RV-curve check. If the companion is dark, the star's
+    RV semi-amplitude must be at least K_pred; a much smaller measured K means the star isn't moving as
+    the orbit claims. Fails only if K is both 3σ low and under half of K_pred, because BH1's DR3 orbit
+    already over-predicts its published K by about 20%.
+  - Arm B runs the frozen v2.2 triage on every DR4 orbit. S1 = BH1, BH2 and BH3 all in Tier A or B.
+  - f_lo now uses DR4's documented (ϖ, a0, P) correlations; the no-correlation value is reported next to it.
+- **m2.py:** two backward-compatible hooks (optional ρ columns in f_lower; T and the A1 set as triage
+  parameters). v2.2 re-run gives byte-identical outputs.
+- **Rehearsal on DR3** (`uv run python -m gaia_dark.dr4 dr3`):
+  - Arm A unchanged: BH1, BH2, rank 19 CONFIRMED (rank 19 "mass implausible"), BH3 UNTESTABLE. f_lo
+    6.87 / 5.41 / 24.0, now matching v2.2's correlated 6.87 / 5.38 / 24.1 (the old no-correlation
+    rehearsal gave 7.18 / 5.26 / 29.6).
+  - BH2's RV-curve check: DR3's fitted K1 = 27.0 km/s against K_pred 24.7 (ratio 1.09), a pass. (DR3's
+    C and H Thiele–Innes elements are in AU, checked in the ARI TAP schema.)
+  - Arm B reproduces v2.2's Tier B rows exactly. S1 fails only on BH3, which has no DR3 orbit.
+- **Not exercised by the rehearsal** (selfcheck only): the DR3→DR4 match, the period window, the Orbital
+  epoch-RV fit, and DR4's real `correlations` arrays. Arm B's rehearsal leaves AstroSpectroSB1 K1 empty
+  (only Arm A fetches DR3's C and H), so its RV-curve column reads untestable there.
+- **Release-day risks:** astroquery's DataLink call for DR4 epoch RVs is untested (a failure is logged
+  and makes criterion 5 untestable, never silent); names may still change from the draft.
+- **Refinements after the referee's offers 4, 7 and 8** (2026-11-29; user's choices for the first two):
+  - **C1 guard, both arms.** v2.2's C1 has no error allowance on the predicted 2K. For a BH1-like orbit
+    over DR4's 2005 d, p_low at BH1's real ratio (0.82) is 0.009 with 40 transits, so C1 would have
+    rejected BH1 once DR4 makes its RV amplitude available. C1 now fails only if the swing is also under
+    half the prediction, like criterion 5. On DR3 this changes nothing (the same 3 C1 failures).
+  - **Mass rule (Arm A).** A loose orbit with f > 3 but f_lo ≤ 3 is now UNTESTABLE ("orbit too
+    uncertain"), not REFUTED.
+  - **Criterion 5 χ² guard.** A mis-timed orbit model also fits K ≈ 0. In a synthetic test it gave a
+    false FAIL (ratio 0.12, z = −3.7, χ²_ν 2600); with the guard it reads untestable.
+  - BH3 caveat: it was discovered in Gaia's own DR4 pre-release data, so recovering it is not an
+    independent detection.
+- **Release-day readiness** (2026-11-29, no method change):
+  - **A silent correlations bug, fixed.** Read through TAP, the `correlations` array comes padded with
+    NaN to a fixed 231 values (checked on 13 real DR3 orbits at ARI: the first 66 or 105 values match
+    the cached arrays exactly, and the rest are all NaN). dr4.py would have seen the "wrong size" and
+    silently used no correlations for every DR4 star. It now trims the padding. On the real arrays,
+    padded and trimmed now give the same, non-zero ρ(ϖ, a0, P).
+  - **Preflight.** `uv run python -m gaia_dark.dr4 preflight` checks every table and column the script
+    reads against the released schema, and checks that `correlations` parses. Tested against DR3 at ARI,
+    where it correctly flags every DR4-only name.
+  - **Epoch RVs.** astroquery 0.4.11 (the latest) accepts `EPOCH_PARAMETERS_RVS_SINGLE` for DR4. The
+    download itself is still untested, because ESA was down.
+  - **Mirror.** The `DR4_TAP` environment variable can point the run at a mirror if ESA is overloaded
+    (logged). An unknown argument now stops the run, where before it quietly ran the DR3 rehearsal.
+  - The steps for the day are in RELEASE_DAY.md.
+  - **After the referee's review of these changes:**
+    - The preflight now checks each orbit type on its own. Before, a sample of only Orbital rows
+      would have left BH2's layout untested.
+    - It also fails if DR4 filled the Thiele–Innes columns. Those vectors have the same length, so
+      the size check alone can't tell the two layouts apart.
+    - It reports how many schema rows came back.
+    - Any orbit whose correlations still can't be read is counted in a DEVIATION line, not dropped
+      quietly.
+    - Offline test (faked archive): good data passes; filled Thiele–Innes and an empty ASB1 sample both
+      fail. The DR3 rehearsal outputs are byte-identical.
+  - **Gap hunt against the draft data model** (§10.8 orbits, §17.2 epoch RVs, §7.3 neighbourhood):
+    - **Circular orbits.** DR4 leaves eccentricity empty for circular fits. That empty value made
+      the predicted RV swing NaN, which skipped the C1 RV check, so a star that should be REFUTED could
+      come out CONFIRMED. Empty eccentricity now reads as e = 0.
+    - **Face-on orbits.** DR4 can leave the inclination empty. The RV checks now say untestable
+      instead of giving a made-up p_low of 0.
+    - **Epoch-RV outlier column (a guard, not a gap).** I first misread the draft as lacking
+      `outlier_status`. The referee pointed out that §17.2 defines it; my column listing had stopped short
+      of it. The fallback stays as a guard: if the released table lacks the column, the filter uses
+      `rv_validity_flag` alone (DR4 already marks outlier transits invalid) and logs a deviation, rather
+      than criterion 5 going untestable for every Orbital star. The statuses dropped, {1, 4, 5, 6, 9, 11,
+      13, 15}, are exactly those with an RV outlier in §17.2's table. A transit that is an outlier only in
+      line width, brightness or cross-correlation peak is kept.
+    - **DR3 → DR4 match.** Run on real DR3 → DR2 rows (same table layout, units mas), it picks the
+      right source for all four stars, including BH2's decoy 1.8″ away.
+    - **Arm B fetch.** A 5-row async query sat QUEUED at ARI, so the mirror may not finish Arm B. ARI
+      also caps async results at 100,000 rows. DR3's equivalent cut gives 371 rows, so DR4 should sit
+      far below that. The run now prints when Arm B is queued and how many rows came back, and flags a
+      round count as possibly truncated.
+    - Selfcheck passes; DR3 rehearsal outputs byte-identical; no DEVIATION printed.

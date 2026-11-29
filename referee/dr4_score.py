@@ -20,6 +20,7 @@ Run: python3 -I referee/dr4_score.py <dir>     Self-check: python3 -I referee/dr
 import csv
 import math
 import random
+import re
 import sys
 from pathlib import Path
 
@@ -88,12 +89,15 @@ def orbit_numbers(o):
     I3 = [[1.0 if i == j else 0.0 for j in range(3)] for i in range(3)]
     f = (a0 / plx) ** 3 / (P / 365.25) ** 2
     lo = f_lo(mu, sd, I3)
+    if src == "campbell" and not math.isnan(num(o, "a_thiele_innes")):
+        src = "ambiguous"  # both element sets filled: the correlations layout can't be trusted -> diagonal
     lo_c, pos = math.nan, CAMPBELL.get(o.get("solution_type"))
     if pos and src == "campbell" and o.get("correlations"):
-        C = [float(t) for t in o["correlations"].strip("{}[]()").split(",")]
-        R = [[1.0 if i == j else C[ci(pos[i], pos[j])] for j in range(3)] for i in range(3)]
-        if not any(math.isnan(R[i][j]) for i in range(3) for j in range(3)):
-            lo_c = f_lo(mu, sd, R)
+        C = [float(t) if t.lower() not in ("null", "") else math.nan
+             for t in re.split(r"[,\s]+", o["correlations"].strip(" {}[]()"))]
+        z = lambda x: 0.0 if math.isnan(x) else x  # DR4_PLAN: not-fitted (NaN) counts as uncorrelated
+        R = [[1.0 if i == j else z(C[ci(pos[i], pos[j])]) for j in range(3)] for i in range(3)]
+        lo_c = f_lo(mu, sd, R)
     return f, lo, lo_c, math.sin(math.radians(inc)), src
 
 
@@ -117,6 +121,7 @@ def score(dr3_id, match, nss, gs, rvs, use_corr=True):  # DR4_PLAN draft: verdic
     o = orbs[0]
     f, lo, lo_c, sini, src = orbit_numbers(o)
     P4, e = num(o, "period"), num(o, "eccentricity")
+    e = 0.0 if math.isnan(e) else e  # Circular subtype: e not fitted, fixed at 0 (as dr4.py)
     out.update(solution_type=o["solution_type"], P4=P4, f=f, f_lo=lo, f_lo_corr=lo_c, a0_from=src)
     m2_min = lo_c if use_corr and not math.isnan(lo_c) else lo  # M1_lo = 0, so M2_min = f_lo
     fails, loose = [], False
@@ -133,10 +138,15 @@ def score(dr3_id, match, nss, gs, rvs, use_corr=True):  # DR4_PLAN draft: verdic
         a0, plx = num(o, "semi_major_axis"), num(o, "parallax")
         a0 = a0 if not math.isnan(a0) else (f * (P4 / 365.25) ** 2) ** (1 / 3) * plx
         twoK = 2 * 2 * math.pi * 4.7405 * (a0 / plx) * sini / ((P4 / 365.25) * math.sqrt(1 - e * e))
-        out["p_low"] = p_low(P4, e, int(n), amp / twoK, T=T4)
-        if out["p_low"] < 0.01 and amp / twoK < 0.5:  # user decision 2026-11-29: C1 guard
-            fails.append("C1")
+        if twoK > 0:  # False for NaN (null inclination, Faceon subtype) and for i = 0
+            out["p_low"] = p_low(P4, e, int(n), amp / twoK, T=T4)
+            if out["p_low"] < 0.01 and amp / twoK < 0.5:  # user decision 2026-11-29: C1 guard
+                fails.append("C1")
     notes = [] if not (lo_c == lo_c) or (lo > 3) == (lo_c > 3) else ["f_lo with/without correlations straddle 3"]
+    if out["p_low"] == "":
+        notes.append("C1 untestable (no RV amplitude or no predicted 2K)")
+    if src == "ambiguous":
+        notes.append("Campbell and Thiele-Innes both filled; correlations not used")
     if name == "rank 19" and not fails and not loose and f > 33:
         notes.append("orbit reproduced, mass implausible")
     if fails:
@@ -170,6 +180,10 @@ def _selfcheck():
     f, lo, lo_c, sini, src = orbit_numbers(bh1)
     assert src == "campbell" and abs(f - (3.0 / 2.09) ** 3 / (185.6 / 365.25) ** 2) < 1e-9 and 3 < lo < f
     assert lo_c > lo  # positive plx-a0 correlation narrows a0/plx, so the lower bound rises
+    C2 = list(C)
+    C2[ci(2, 10)] = "NaN"  # a not-fitted entry: uncorrelated, the rest of the block still used
+    assert orbit_numbers({**bh1, "correlations": "[" + " ".join(C2) + "]"})[2] == lo_c  # space-separated too
+    assert math.isnan(orbit_numbers({**bh1, "a_thiele_innes": "1.0"})[2])  # ambiguous layout -> no corr
     match = [dict(source_id="1", dr3_source_id="4373465352415301632", angular_distance="1", magnitude_difference="0.01")]
     gs = [dict(source_id="1", ruwe="8")]
     rvs = [dict(source_id="1", rv_amplitude_robust="140", rv_nb_stat_transits_robust="30")]  # 2K here is about 152 km/s
@@ -177,7 +191,11 @@ def _selfcheck():
     assert sc([bh1]) == "CONFIRMED"
     assert sc([{**bh1, "period": "250"}]) == "REFUTED (period)"
     assert sc([{**bh1, "semi_major_axis": "1.0"}]).startswith("REFUTED (M2_min")
-    assert sc([bh1], rvs=[dict(source_id="1", rv_amplitude_robust="1", rv_nb_stat_transits_robust="30")]) == "REFUTED (C1)"
+    lo_rv = [dict(source_id="1", rv_amplitude_robust="1", rv_nb_stat_transits_robust="30")]
+    assert sc([bh1], rvs=lo_rv) == "REFUTED (C1)"
+    assert sc([{**bh1, "eccentricity": ""}], rvs=lo_rv) == "REFUTED (C1)"  # Circular subtype: e = 0, C1 still live
+    r = score(4373465352415301632, match, [{**bh1, "inclination": ""}], gs, lo_rv)  # Faceon: no sin i
+    assert r["verdict"] == "CONFIRMED" and r["p_low"] == "" and "C1 untestable" in r["note"]
     # C1 guard: ratio 0.82 at n = 60 has p_low < 0.01 but ratio >= 0.5, so it passes
     assert sc([bh1], rvs=[dict(source_id="1", rv_amplitude_robust="125", rv_nb_stat_transits_robust="60")]) == "CONFIRMED"
     assert sc([{**bh1, "semi_major_axis_error": "0.75"}]) == "UNTESTABLE"  # f 11.5 > 3 >= f_lo: too uncertain

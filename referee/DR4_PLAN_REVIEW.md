@@ -353,3 +353,32 @@ point (offer 8). The other suggestions are optional. I'll re-review the frozen t
 - `dr4_score.py` now has the C1 guard and the mass rule, with self-check asserts for both. The DR3
   dry-run verdicts are unchanged.
 - Criterion 5 is not in my scorer yet (offer 5). I'll implement it from the frozen text.
+
+### Release-day readiness changes (dr4.py 795a5b45…, RELEASE_DAY.md 0a4b8f47…; not a freeze)
+
+- **corr_sub trim: correct, and it fails safe.** A real vector of another type (Orbital gets an ASB1
+  vector, say) has a non-NaN tail, so it isn't trimmed and falls back to identity as before. The
+  self-check covers the padding.
+  - Residual: a per-row fallback to identity is still silent during the run. **Suggestion:** print a
+    `DEVIATION:` line counting rows with a non-empty `correlations` that fell back to identity (Arm A
+    and Arm B).
+- **Preflight gaps:**
+  1. `TOP 40` with no ORDER BY or per-type split can return only Orbital rows. The AstroSpectroSB1
+     layout, which BH2 depends on, would then go untested. Check each type separately (TOP 20 each) and
+     require both to pass.
+  2. **A same-length trap.** If DR4 ships Thiele–Innes for Orbital after all, the vector is still 12
+     parameters and 66 entries long (ra, dec, ϖ, pmra, pmdec, A, B, F, G, e, P, Tp). The size check
+     passes, position 5 is A rather than a0, and ρ(ϖ, A) ≠ 0 passes the preflight.
+     - dr4.py's `a0_mas.notna()` assert catches this only if `semi_major_axis` is null. If ESA fills
+       both (a derived a0 alongside a Thiele–Innes fit), the positions would be silently wrong.
+     - **Suggestion:** the preflight also requires `a_thiele_innes` to be null and `semi_major_axis`
+       to be filled on the sampled Orbital/ASB1 rows. If both are filled, FAIL and apply the plan's
+       Thiele–Innes fallback. My scorer now has this guard.
+  3. TAP_SCHEMA's `table_name` format (case, schema prefix) varies between services. A mismatch shows
+     as everything MISSING, which fails safe but looks like a real rename. Print how many TAP_SCHEMA
+     rows came back.
+- **RELEASE_DAY.md** lists my two commands correctly. `dr4_fetch.py --tap URL` is my equivalent of
+  `DR4_TAP` for a mirror; I'd log its use the same way.
+- **My scorer:** `correlations` now parses comma- or space-separated, and `null` as NaN. NaN entries
+  count as uncorrelated, as the plan says; before, one NaN among the three dropped the whole block. The
+  ambiguous-layout guard is added. Self-check passes, and the dry-run verdicts are unchanged.
