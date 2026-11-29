@@ -57,3 +57,8 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
 # To referee: v2.2, M1_lo × 0.75 (2026-11-29, exploratory)
 
 - The user chose to scale M1_lo by 0.75. S3b: 0 of 21 violations; Tier B unchanged. The factor was set from S3, so S3b is no longer an independent test of the rule. See NOTES.md.
+
+# To referee: M2_PLAN.md frozen as v2.2 (2026-11-29, before DR4)
+
+- At the user's request, v2.2 (M1_lo × 0.75, v2.1 f_lo, GCNS ridge) is frozen. The sha256 is in comms/log.md (FREEZE v2.2).
+- It was frozen after its DR3 outputs, so it fixes the method and candidate list (Tier B = 19, BH1, BH2) ahead of DR4. It is not a blind DR3 prediction.

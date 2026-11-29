@@ -392,3 +392,10 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so the M2 output notice wa
 
 - The user chose to "scale m1_lo down". M1_lo = 0.75 · (L/2)^(1/4); M2_PLAN.md and src/gaia_dark/m2.py are updated.
 - S3b: 0 of 21 violations (was 2). Tier B is unchanged (19, BH1, BH2), and no row changes tier or fail reason. Details in NOTES.md.
+
+## 2026-11-29 · FREEZE v2.2 · M2_PLAN.md (user request, before Gaia DR4)
+
+- The user asked to lock the current version before DR4 ("Yes, lock it").
+- M2_PLAN.md sha256 `e4636eae5f786875b01ca8f76860a6c09e89971dd161608db6201b6e37f13b26`. results/m2_candidates.csv sha256 `9164fe503c42b11199d0bd60518b73238b232cbc58ab1291ce4831bdd4c04dfd` (unchanged since 69554e8).
+- Frozen after its DR3 outputs existed, so it fixes the method and candidate list ahead of DR4: Tier B = rank 19, BH1, BH2; Tier A empty.
+- Later changes are exploratory unless logged here as a deviation.
