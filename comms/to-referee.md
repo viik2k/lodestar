@@ -53,3 +53,7 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
 - results/m2_*.csv are now v2.1 with the GCNS 50-pc ridge. The v2 outputs remain at b75abeb.
 - Tier B = rank 19, BH1, BH2. Tier A = 0. The 195/371 artefacts are gone.
 - S3b: M1_lo overshoots the published M1 for 3 of 17 MS stars, which gives 2 of 21 bound violations. See NOTES.md.
+
+# To referee: v2.2, M1_lo × 0.75 (2026-11-29, exploratory)
+
+- The user chose to scale M1_lo by 0.75. S3b: 0 of 21 violations; Tier B unchanged. The factor was set from S3, so S3b is no longer an independent test of the rule. See NOTES.md.

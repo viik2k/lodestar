@@ -307,3 +307,13 @@ Tier A = 0 in all three runs. Tier B in both v2.1 runs is rank 19, BH1 and BH2.
   cut: M1_lo is what lifted rank 31 over it.
 - **Possible fixes (not applied):** scale M1_lo down (×0.75 would clear all 17), or set
   M1_lo = 0 below some mass.
+
+## M1_lo scaled by 0.75 (v2.2, 2026-11-29, user's choice)
+
+- M1_lo = 0.75 · (L/2)^(1/4). The largest unscaled M1_lo/M1_pub on S3 was 1.33, and 0.75 · 1.33 < 1.
+- **S3b:** 0 of 21 violations (was 2). The closest is now J0152−2049, at M2_min 1.134 against 1.291.
+  This is a fit to the S3 stars, so S3b no longer tests the rule independently.
+- **Tier B unchanged:** rank 19, BH1, BH2. None of the 361 rows with an f_lo changes tier or fail
+  reason. Rank 31 still fails C1, with M2_min 3.06 (was 3.23), only just above the 3 M☉ cut.
+- `results/m2_candidates.csv` is byte-identical. `m2_triage.csv` and `m2_s3.csv` change only in
+  m1_lo and M2.

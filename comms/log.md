@@ -387,3 +387,8 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so the M2 output notice wa
 - Ridge: the ARI gaia_source full scan still didn't finish, so the ridge now comes from GCNS (VizieR J/A+A/649/A6/table1c, 39,394 stars). A failed ridge fetch now stops the run; there is no silent fallback.
 - Tier B = rank 19, BH1, BH2. Tier A = 0. Rank 31 now fails C1.
 - S3b with the ridge: 2 of 21 violations (J1739+4502, J0152−2049). M1_lo overshoots the published M1 for 3 of 17 MS stars. Details in NOTES.md.
+
+## 2026-11-29 · v2.2 · M1_lo × 0.75 (user request, plan unfrozen)
+
+- The user chose to "scale m1_lo down". M1_lo = 0.75 · (L/2)^(1/4); M2_PLAN.md and src/gaia_dark/m2.py are updated.
+- S3b: 0 of 21 violations (was 2). Tier B is unchanged (19, BH1, BH2), and no row changes tier or fail reason. Details in NOTES.md.

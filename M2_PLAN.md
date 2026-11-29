@@ -84,8 +84,9 @@ dark-companion candidate if the orbit is right".
     |σ/e_amaj − 1| is not below 1e-3, those rows enter with no correlations. The result is logged.
 - **M2_min** is the positive root of M2³ = f_lo · (M1_lo + M2)². With M1_lo = 0 it equals f_lo,
   because f < M2 for a dark companion.
-- **M1_lo** (one rule): M1_lo = (L/2)^(1/4), with L = 10^(−0.4(M_G − 4.67)), but only if **all** of
-  these hold. Otherwise M1_lo = 0.
+- **M1_lo** (one rule): M1_lo = 0.75 · (L/2)^(1/4), with L = 10^(−0.4(M_G − 4.67)), but only if **all** of
+  these hold. Otherwise M1_lo = 0. The 0.75 factor was added 2026-11-29 (v2.2): unscaled, M1_lo was
+  up to 1.33× the published M1 on the S3 stars, so S3b failed 2 of 21 (NOTES.md).
   - bp_rp lies inside the ridge's range;
   - M_G (not extinction-corrected) ≥ ridge(bp_rp) − 0.75 mag. 0.75 mag is the most a pair of MS
     stars can be brighter than one. Reddening shifts MS stars above the ridge, which errs towards

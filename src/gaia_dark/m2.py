@@ -184,7 +184,8 @@ def triage(df: pd.DataFrame, inp: pd.DataFrame, f_fetch=F_FETCH, m2_cut=M2_CUT) 
         print("FALLBACK USED: no 50-pc ridge, M1_lo = 0 for all rows")
         on_ms = pd.Series(False, index=d.index)
     d["on_ms"] = on_ms
-    d["m1_lo"] = np.where(on_ms, (10 ** (-0.4 * (d.M_G - 4.67)) / 2) ** 0.25, 0.0)
+    # v2.2 x0.75: unscaled, M1_lo/M1_pub reached 1.33 on S3 (NOTES.md); 0.75 * 1.33 < 1
+    d["m1_lo"] = np.where(on_ms, 0.75 * (10 ** (-0.4 * (d.M_G - 4.67)) / 2) ** 0.25, 0.0)
     d.loc[big, "m2_min"] = m2_min(d.f_lo[big], d.m1_lo[big])
     d.loc[(d.fail == "") & ~(d.m2_min > m2_cut), "fail"] = "B1"
     d.loc[big, "m2_central"] = m2_min(d.f_Msun[big], d.m1_lo[big])
