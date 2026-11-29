@@ -317,3 +317,22 @@ Tier A = 0 in all three runs. Tier B in both v2.1 runs is rank 19, BH1 and BH2.
   reason. Rank 31 still fails C1, with M2_min 3.06 (was 3.23), only just above the 3 M☉ cut.
 - `results/m2_candidates.csv` is byte-identical. `m2_triage.csv` and `m2_s3.csv` change only in
   m1_lo and M2.
+
+## Ridge cross-check against Mamajek's dwarf sequence (2026-11-29, after the v2.2 freeze)
+
+- The ARI full scan timed out again (50 min, no rows). Instead I compared the GCNS ridge with
+  Mamajek's mean dwarf sequence (EEM_dwarf_UBVIJHK_colors_Teff.txt, version 2022.04.16; Bp-Rp, M_G,
+  Msun columns). This is a check only. Nothing in the frozen v2.2 changed.
+- **Agreement:** ridge − Mamajek M_G over 58 spectral types has a median of −0.03 mag. From F5 to M7 it
+  is within ±0.2 mag, well inside the 0.75-mag on-MS margin.
+- **Edges disagree:** A stars (bp_rp < 0.3; the ridge is 0.3 to 0.4 mag brighter) and M9 or later
+  (bp_rp > 4.7; 1.2 mag brighter). These are sparse bins in a 50-pc sample.
+- **Effect on M2:** with Mamajek's locus in place of the ridge, 3 of the 361 rows flip on_ms, and none
+  changes tier.
+  - BH1 becomes on-MS. M1_lo = 0.54 raises its M2_min, so it still passes B1.
+  - Ranks 313 and 386 fail B1 either way, with M2_min ≈ 1.0 or lower.
+  - Not checked for S3, because m2_s3.csv has no M_G or bp_rp.
+- **M1_lo against Mamajek's masses:** the v2.2 rule applied to the mean sequence gives M1_lo/Msun with a
+  median of 0.62 and a maximum of 0.72 (at M6.5V). So it stays below the tabulated mass for every
+  type. This supports the 0.75 factor independently of S3, which was used to choose it. The S3
+  overshoots came from star-by-star scatter around the mean, not from the mean sequence.
