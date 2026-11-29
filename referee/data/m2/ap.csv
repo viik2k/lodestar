@@ -1,0 +1,3 @@
+source_id,mass_flame,mass_flame_lower,mass_flame_upper,evolstage_flame,flags_flame,lum_flame,radius_flame,teff_gspphot,logg_gspphot,mh_gspphot,teff_gspspec,logg_gspspec,mh_gspspec
+3153895060707668608,,,,,,,,,,,,,
+6746230029478469632,2.900453,2.6964004,3.1046329,558,"10",84.661026,12.609896,4735.0693,1.4796,-0.733,,,
