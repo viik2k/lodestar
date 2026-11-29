@@ -406,3 +406,10 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so the M2 output notice wa
 - DR4_PLAN.md sha256 `e7acba31ccc2cd7db50c7b9ca85d989c412f217b939b67cab37493c69057f44c`.
 - Predictions: BH1 CONFIRMED; BH2 CONFIRMED, with its DR4 period nearer 1277 d than 1352 d; rank 19 REFUTED; BH3 M2_min > 3 M☉ if DR4 has an astrometric orbit.
 - Analysis code is written after release, reusing gaia_dark.m2. The criteria in DR4_PLAN.md are the commitment.
+
+## 2026-11-29 · DR4_PLAN clarifications (before DR4, no DR4 data seen)
+
+How the frozen text is implemented in src/gaia_dark/dr4.py. Neither point changes a prediction.
+- **C1's time span:** p_low draws RV epochs over DR4's 66 months (T = 2005 d), not DR3's 1038 d. v2.2's C1 used the span of the data it tested.
+- **BH3 with no DR4 orbit is UNTESTABLE, whatever its RUWE**, as its prediction row says. The general no-orbit rule (REFUTED if RUWE < 1.4) assumes a period within the span; BH3's 11.6 yr is not.
+- The DR3 rehearsal is in NOTES.md and results/dr4_rehearsal_dr3.csv.

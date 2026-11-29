@@ -336,3 +336,23 @@ Tier A = 0 in all three runs. Tier B in both v2.1 runs is rank 19, BH1 and BH2.
   median of 0.62 and a maximum of 0.72 (at M6.5V). So it stays below the tabulated mass for every
   type. This supports the 0.75 factor independently of S3, which was used to choose it. The S3
   overshoots came from star-by-star scatter around the mean, not from the mean sequence.
+
+# DR4 script and its DR3 rehearsal (2026-11-29, before DR4)
+
+- `src/gaia_dark/dr4.py` implements DR4_PLAN.md. Release day: `uv run python -m gaia_dark.dr4`.
+  Rehearsal: `... dr4 dr3`, with DR3 standing in for DR4.
+- **Unverified:** the DR4 schema (`gaiadr4`) and column names are DR3's by analogy. ESA's draft data
+  model (a PDF inside a zip) was not read. A missing column stops the run, so check names on release
+  day. Renaming columns is not a deviation.
+- **Rehearsal result** (`results/dr4_rehearsal_dr3.csv`), all as expected:
+  - BH1, BH2 and rank 19 come out CONFIRMED. On DR3 data the period test is trivial, so the rehearsal
+    checks the code, not the stars.
+  - BH3 is UNTESTABLE: no DR3 orbit, and RUWE 3.4.
+  - The archive route reproduces M2's f, P, predicted 2K and p_low exactly.
+- **f_lo without correlations** (the plan's rule when no a0 error is available to check them):
+  - BH1: 7.18 (M2: 6.87)
+  - BH2: 5.26 (M2: 5.38)
+  - rank 19: 29.6 (M2: 24.1)
+  - All are far above 3 M☉, so no verdict depends on this. Dropping correlations can raise f_lo for
+    a poorly pinned orbit.
+- No `nss_masses` table in DR3 (its equivalent was binary_masses), so it is skipped there.

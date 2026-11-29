@@ -25,8 +25,8 @@ CORR_POS = {"parallax": 2, "A": 5, "B": 6, "F": 7, "G": 8}
 REFUTED_M1_RANKS = [18, 19, 27, 29, 31, 34, 42]
 
 
-def _tap(query: str, sync: bool = False) -> pd.DataFrame:
-    tap = TapPlus(url=TAP, verbose=False)
+def _tap(query: str, sync: bool = False, url: str = TAP) -> pd.DataFrame:
+    tap = TapPlus(url=url, verbose=False)
     res = (tap.launch_job(query) if sync else tap.launch_job_async(query)).get_results()
     if "corr_vec" in res.colnames:
         cv = np.ma.filled(np.asarray(res["corr_vec"], dtype=float), np.nan)
@@ -132,10 +132,10 @@ def cos_incl(A, B, F, G, a0):
     return (A * G - B * F) / a0**2  # AG - BF = a^2 cos i
 
 
-def p_low(P, e, n, ratio, N=N_MC, seed=1):
+def p_low(P, e, n, ratio, N=N_MC, seed=1, T=T_BASE):
     """P(range/2K <= ratio) for a real orbit: n epochs uniform over T, random w and t_p, no noise."""
     rng = np.random.default_rng(seed)
-    t = rng.uniform(0, T_BASE, (N, n))
+    t = rng.uniform(0, T, (N, n))
     w, tp = rng.uniform(0, 2 * np.pi, (N, 1)), rng.uniform(0, P, (N, 1))
     M = 2 * np.pi * (((t - tp) / P) % 1.0)
     E = M.copy() if e < 0.8 else np.full_like(M, np.pi)
