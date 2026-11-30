@@ -29,9 +29,15 @@ step 2 picks up its stars from that file.
   arXiv's newest papers matching Gaia + "black hole" or "dark companion".
 - **State:** `seen.csv` on the `watch` branch, append-only, so `git log watch` is the history and master
   never gets a bot commit. A source that is down keeps its old rows, so nothing reads as new.
-- **Output:** new items open an issue in `arche/Tasks` (if the repo secret `TASKS_TOKEN` is set), with no
-  `claude` label. Adding the label has Bronson read the papers and note in the vault whether any changes
-  a candidate's status. A paper that refutes or confirms one of our stars is the main event to wait for.
+- **Where to read it:**
+  - **`arche/Tasks` issues** titled "gaia-dark watch *date*", one for each week with something new
+    (opened with the repo secret `TASKS_TOKEN`). They carry no `claude` label; adding it has Bronson
+    read the papers and say in the issue whether any changes a candidate's status. A paper that
+    refutes or confirms one of our stars is the main event to wait for.
+  - **Actions → watch → a run → the Watch step:** that week's new items, and one line per source
+    (rows fetched, or why it failed). A red run means a source failed and its old state was kept.
+  - **`seen.csv` on branch `watch`:** everything seen so far. Each weekly commit's diff is that week's
+    additions. The first fetch of each source is recorded without being reported.
 - **Not yet:** other surveys' radial velocities (LAMOST, APOGEE / SDSS-V) and TESS light curves. Each is a
   cross-match per star; add one when a candidate needs it, not before.
 
