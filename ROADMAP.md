@@ -31,7 +31,7 @@ step 2 picks up its stars from that file.
   never gets a bot commit. A source that is down keeps its old rows, so nothing reads as new.
 - **Where to read it:**
   - **`arche/Tasks` issues** titled "gaia-dark watch *date*", one for each week with something new
-    (opened with the repo secret `TASKS_TOKEN`). They carry no `claude` label; adding it has Bronson
+    (opened with the repo secret `TASK_TOKEN`). They carry no `claude` label; adding it has Bronson
     read the papers and say in the issue whether any changes a candidate's status. A paper that
     refutes or confirms one of our stars is the main event to wait for.
   - **Actions → watch → a run → the Watch step:** that week's new items, and one line per source

@@ -1,6 +1,6 @@
 # Candidate watch (ROADMAP.md step 2): new papers on our stars and on Gaia dark companions.
 # State lives on branch `watch` (seen.csv), so master only ever holds human commits.
-# New items open an issue in arche/Tasks when the repo secret TASKS_TOKEN is set (a Forgejo token
+# New items open an issue in arche/Tasks when the repo secret TASK_TOKEN is set (a Forgejo token
 # with issue write on arche/Tasks). The issue has no `claude` label: adding it is Finn's approval.
 name: watch
 
@@ -48,12 +48,12 @@ jobs:
 
       - name: Open issue in arche/Tasks
         env:
-          TOKEN: ${{ secrets.TASKS_TOKEN }}
+          TOKEN: ${{ secrets.TASK_TOKEN }}
           API: ${{ github.server_url }}/api/v1
           RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_number }}
         run: |
           [ -s /tmp/new.md ] || { echo "nothing new"; exit 0; }
-          [ -n "$TOKEN" ] || { echo "TASKS_TOKEN not set, no issue opened"; exit 0; }
+          [ -n "$TOKEN" ] || { echo "TASK_TOKEN not set, no issue opened"; exit 0; }
           node -e '
             const fs = require("fs");
             const body = "New papers on the gaia-dark candidates or on Gaia dark companions.\n\n" +
