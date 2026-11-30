@@ -31,9 +31,9 @@ step 2 picks up its stars from that file.
   never gets a bot commit. A source that is down keeps its old rows, so nothing reads as new.
 - **Where to read it:**
   - **`arche/Tasks` issues** titled "gaia-dark watch *date*", one for each week with something new
-    (opened with the repo secret `TASK_TOKEN`). They carry no `claude` label; adding it has Bronson
-    read the papers and say in the issue whether any changes a candidate's status. A paper that
-    refutes or confirms one of our stars is the main event to wait for.
+    (opened with the repo secret `TASK_TOKEN`). They are labelled `claude`, so Bronson reads the
+    papers and says in the issue whether any changes a candidate's status. A paper that refutes or
+    confirms one of our stars is the main event to wait for.
   - **Actions → watch → a run → the Watch step:** that week's new items, and one line per source
     (rows fetched, or why it failed). A red run means a source failed and its old state was kept.
   - **`seen.csv` on branch `watch`:** everything seen so far. Each weekly commit's diff is that week's
@@ -93,7 +93,8 @@ The full 10.5-year mission. The same pattern again: plan, freeze, run once, refe
 |---|---|---|
 | Release-night run | Workstation | Finn, by `RELEASE_DAY.md` |
 | Candidate watch | Forgejo runner on CT101, weekly | The schedule; also *Run workflow* in Forgejo |
-| Agent work (reading papers, steps 3 and 4 code) | Bronson on CT124, from an `arche/Tasks` issue | Finn adds the `claude` label |
+| Reading the watch's papers | Bronson on CT124 | The watch, by labelling its issue `claude` |
+| Agent work on steps 3 and 4 | Bronson on CT124, from an `arche/Tasks` issue | Finn adds the `claude` label |
 | Training and big fits (step 4) | CT123 `ai-lab`, once restarted | Finn |
 
 Agents follow `AGENTS.md` in this repo.
