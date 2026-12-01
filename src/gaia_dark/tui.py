@@ -57,7 +57,8 @@ TABLES = {  # the tables to start from: (list label, what it is). Every other CS
     "results/m2_s3.csv": ("S3: neutron-star check", "our lower mass limit against 21 published neutron-star masses"),
     WATCH: ("Watch: everything seen", "papers the watch has found (branch origin/watch)"),
 }
-DOCS = {"ROADMAP.md": "Roadmap: after DR4", "RELEASE_DAY.md": "Release night, step by step", "DR4_PLAN.md": "DR4 test plan",
+DOCS = {"README.md": "Start here (README)",
+        "ROADMAP.md": "Roadmap: after DR4", "RELEASE_DAY.md": "Release night, step by step", "DR4_PLAN.md": "DR4 test plan",
         "M2_PLAN.md": "M2 plan (frozen)", "NOTES.md": "Lab notebook", "AGENTS.md": "Rules for the agents",
         "comms/log.md": "Log of decisions", "comms/to-referee.md": "Notes to the referee",
         "referee/REVIEW.md": "Referee: review of M1", "referee/M2_PLAN_REVIEW.md": "Referee: M2 plan review",

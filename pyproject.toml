@@ -1,7 +1,7 @@
 [project]
 name = "gaia-dark"
 version = "0.1.0"
-description = "Add your description here"
+description = "A search for dormant black holes in Gaia binaries"
 readme = "README.md"
 authors = [
     { name = "Finn", email = "finnhenderson123@gmail.com" }
