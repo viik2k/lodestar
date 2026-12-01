@@ -136,3 +136,10 @@ What comes after DR4 is in `ROADMAP.md`.
   heavy for a neutron star.
 - **DR3 / DR4:** Gaia's third and fourth data releases (2022 and 2026).
 - **Tier A / Tier B:** passed every M2 check. Tier B also carries a flag that needs a closer look.
+
+## Licence
+
+The code and docs are MIT: see [LICENSE](LICENSE). The data isn't covered. Gaia data, including the
+tables in `results/` and `referee/data/` made from it, keeps ESA's
+[Gaia data licence](https://www.cosmos.esa.int/web/gaia-users/license) (CC BY-NC 3.0 IGO). Tables
+copied from papers, such as `results/s3_elbadry2024b_table1.csv`, keep their authors' terms.

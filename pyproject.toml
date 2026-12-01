@@ -3,6 +3,8 @@ name = "gaia-dark"
 version = "0.1.0"
 description = "A search for dormant black holes in Gaia binaries"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Finn", email = "finnhenderson123@gmail.com" }
 ]
