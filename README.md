@@ -1,6 +1,6 @@
 # gaia-dark
 
-A search for dormant black holes in Gaia's binary stars, by Finn (an enthusiast, not an astronomer).
+A search for dormant black holes in Gaia's binary stars, by Finn Henderson (an enthusiast, not an astronomer).
 
 Gaia measures how stars wobble on the sky. A star that wobbles around a companion too heavy to be an
 ordinary star, yet gives off no light, may be orbiting a black hole. This project ranks Gaia's orbits by
