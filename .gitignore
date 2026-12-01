@@ -3,3 +3,4 @@ results/ranked.csv
 .venv/
 __pycache__/
 *.pyc
+exports/

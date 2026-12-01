@@ -18,6 +18,12 @@ dependencies = [
 [project.scripts]
 gaia-dark = "gaia_dark:main"
 
+[project.optional-dependencies]
+tui = [
+    "textual>=8.2.8",
+    "textual-plotext>=1.0.1",
+]
+
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
