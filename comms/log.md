@@ -793,3 +793,16 @@ While testing referee/dr4_fetch.py, the referee's command included a run of the 
 ## 2026-11-29 · RECEIVED · referee (gaia-dark-64) → main · outlier_status check verified
 
 > No further points. All four hashes match (RELEASE_DAY.md 914d4151…; DR4_PLAN.md 8fac80d7…, dr4.py 50676e28…, m2.py 87d4d6ff… unchanged). The referee will also take the RV set from the released table for its own criterion 5. Draft only, not a freeze.
+
+## 2026-12-02T21:54+11:00 · FREEZE DR4 · DR4_PLAN.md and dr4.py (user request, before Gaia DR4)
+
+- The user asked to lock it ("lock it"). Frozen before Gaia DR4 (2 December 2026, about 12:00 CET = 22:00 AEDT). No `gaiadr4` query has been sent and no DR4 number has been read; `data/` has no DR4 cache and `results/` no DR4 output.
+- sha256, committed together with this entry:
+  - `d8ec3b57c5ce65331c524c07e977f6df06a309afe02bf986bca976a483f77239` DR4_PLAN.md
+  - `50676e28bc37fcf63dd88cce6ba063218d6edb863eff0d65759f07fc20ebcdd4` src/gaia_dark/dr4.py
+  - `87d4d6ffdc29d786d7a4e88f5d1e552936353c975635bfc354463aff9ef12e14` src/gaia_dark/m2.py
+  - `18f0ba378eb6f4dacc8dbf025c3e47cb34140e7afa334406046b2a939a6e4cb8` src/gaia_dark/m1.py
+  - `914d41517b69a6ed365823b151f264ce273f395917f518e4d7feffff497bf8d0` RELEASE_DAY.md
+- Only DR4_PLAN.md's status line changed since the last referee-verified draft (8fac80d7…); dr4.py, m2.py and RELEASE_DAY.md are unchanged from it (RELEASE_DAY.md is the runbook, hashed for the record, not part of the method).
+- Last dry check: `dr4 dr3` self-checks pass; the DR3 rehearsal could not run (ARI TAP 403, ESA on its "preparing for DR4" page). The rehearsal on record is results/dr4_rehearsal_dr3.csv, and the code is unchanged since it.
+- Supersedes the UNFREEZE of 2026-11-29: the pre-release code is dr4.py at this commit. Any later change is a DEVIATION.

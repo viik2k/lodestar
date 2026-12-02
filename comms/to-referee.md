@@ -67,3 +67,8 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
 
 - At the user's request, DR4_PLAN.md (the DR4 test of the v2.2 shortlist, plus BH3) is frozen. The sha256 is in comms/log.md (FREEZE DR4_PLAN).
 - Verdicts are CONFIRMED / REFUTED / UNTESTABLE, using M1_lo = 0 and the v2.2 f_lo and C1. Review welcome before 2 December; any change after the freeze will be a logged deviation.
+
+# To referee: DR4_PLAN.md and dr4.py re-frozen (2026-12-02T21:54+11:00, before DR4)
+
+- At the user's request. sha256s are in comms/log.md (FREEZE DR4), committed with it. Only the plan's status line changed since the draft you verified (8fac80d7…); dr4.py 50676e28…, m2.py 87d4d6ff… unchanged.
+- No gaiadr4 query or DR4 number read before the commit. Re-review and scoring against this version, as you said.

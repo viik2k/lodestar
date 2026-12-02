@@ -1,9 +1,9 @@
 # DR4 test of the M2 v2.2 shortlist
 
-Status: **draft, not frozen** (unfrozen 2026-11-29 at the user's request; see `comms/log.md`, UNFREEZE
-DR4_PLAN). It must be frozen again, with the sha256 of this file and of `src/gaia_dark/dr4.py` logged and
-committed, before Gaia DR4 (release 2 December 2026, about 12:00 CET). No DR4 data or DR4-based results
-are looked at before then. The earlier freeze (sha256 e7acba31…, at 75d0bff) and its two logged sets of
+Status: **frozen** 2026-12-02, before Gaia DR4 (release 2 December 2026, about 12:00 CET), at the
+user's request. The sha256 of this file and of `src/gaia_dark/dr4.py`, `m2.py` and `m1.py` is in
+`comms/log.md` (FREEZE DR4). No DR4 data or DR4-based results were looked at before the freeze commit; any
+later change is a logged deviation. It was unfrozen on 2026-11-29 (UNFREEZE DR4_PLAN). The earlier freeze (sha256 e7acba31…, at 75d0bff) and its two logged sets of
 clarifications stay in git history; this text absorbs them, and where they differ this text wins.
 
 ## What is tested
