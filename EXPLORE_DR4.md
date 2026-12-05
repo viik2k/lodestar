@@ -5,6 +5,12 @@ had seen DR4, so under AGENTS.md all of it is exploratory, however good it looks
 verdict in `comms/log.md`. Every object below is a candidate **for follow-up**. Confirming any of them
 takes spectra over months (`ROADMAP.md` step 5).
 
+**Update, 2026-12-05: DPAC has published its own black-hole list.** Most of the leads below are on it
+(see "DPAC's own list"). Rows 1, 3, 4, 12, 14, 17, 23, 24, 30, 33 and 41 are DPAC "solid" candidates.
+So are the sweep's 6081751760764752640 and BH3. Four calls made here before the list came out were
+wrong, and each is corrected in place: rows 12, 17 and 41 were not impostors, and 6081751760764752640
+was not spurious.
+
 Code: `src/gaia_dark/dr4_explore.py` imports the frozen `dr4.py` and changes nothing in it. Outputs:
 `results/explore_dr4_tierB.csv` (Arm B's Tier B rows plus every diagnostic) and
 `results/explore_dr4_sb1_sweep.csv` (beyond Arm B). Query caches go to `data/explore_*`.
@@ -54,6 +60,46 @@ Run it with `uv run python -m gaia_dark.dr4_explore`.
 
 Every Tier B orbit with P > 700 d passes the proper-motion test (angles 0.6–7.7°), except row 1 (37°),
 row 41 (13.5°) and the F7 giants 10, 56, 64, 67 and 92 (13–63°). None looks like a noise-fit artefact.
+Rows 1 and 41 are DPAC solids (BH15, BH16). The test samples the orbit uniformly, not at Gaia's scan
+times, and that matters most for row 41's e = 0.90.
+
+## DPAC's own list (added after it was published)
+
+With the DR4 black-hole paper (Gaia Collaboration, Mazeh et al., arXiv:2612.04279), DPAC released
+`gaiadr4.bh_two_body_orbit`: 126 systems, graded 1 ("solid", 26, BH1–BH26), 2 (candidate, 29) and
+3 (refuted, 71). `src/gaia_dark/dr4_dpac.py` compares it with Arm B. It re-runs the frozen triage
+offline and asserts that the run reproduces release night's 25 Tier A/B rows, so it can name the cut
+each DPAC system failed. Output: `results/explore_dr4_dpac_vs_armB.csv`. Run it with
+`uv run python -m gaia_dark.dr4_dpac`. All of this is exploratory and after the fact: it grades the
+frozen method, it does not change it.
+
+| | Arm B kept (Tier A/B) | Arm B dropped |
+|---|---|---|
+| DPAC solid (26) | **16** | 9 at the A2 parallax cut, 1 not in Arm B's input |
+| DPAC candidate (29) | 6 | 23 |
+| DPAC refuted (71) | **0** | 71 (49 significance, 17 parallax cut, 1 B1, 4 not in input) |
+| not on DPAC's list | 3 (ranks 64, 67, 76: F7 giants) | |
+
+- **Precision:** 22 of Arm B's 25 rows are on DPAC's list, and none is refuted.
+- **The 16 solids Arm B kept, by rank:**
+  - 1 BH15, 2 BH3, 3 BH18, 4 BH7
+  - 12 BH10, 14 BH8, 17 BH6, 18 BH24
+  - 23 BH12, 24 BH14, 25 BH1, 26 BH2
+  - 29 BH23, 30 BH25, 33 BH26, 41 BH16
+- **DPAC's candidates (level 2) in Arm B:** ranks 10, 15, 45, 56, 92 and 96. Those are the luminous giants
+  and the row 96 flagged below.
+- **Recall: 16 of 26 solids.** Nine misses (BH5, 9, 11, 13, 17, 19, 20, 21, 22) fail one A2 sub-cut,
+  ϖ/σ > 20000/P. Halbwachs et al. (2023) calibrated that cut on DR3 to weed out spurious astrometric
+  orbits, and M2 inherited it. Most of the nine are faint and distant (G 14.7–18.3, ϖ 0.3–1.0 mas).
+  The tenth, BH4 (P 1.88 d), has a negligible astrometric orbit, so it never entered Arm B's input.
+- **Lesson for later work, not a change to M2:** a DR3-calibrated parallax cut is too strict for DR4's
+  longer baseline. Any revision belongs in a new pre-registered plan.
+- **The SB1 sweep** overlaps DPAC's list in 8 of its 60 rows:
+  - solids: BH3, BH4, BH12, BH26;
+  - candidates: three luminous hot stars;
+  - refuted: one, 5606657871648966016, which DPAC calls eclipsing and the sweep did not catch.
+- **Not on DPAC's list at any grade:** the sweep's 460498563758448512 and 3401898906303342848, and the
+  Be star 5546523656584044032.
 
 ## Leads
 
@@ -64,6 +110,9 @@ Columns:
   which gives K/K_pred > 1.
 
 ### Strongest: a main-sequence star with a heavy, dark companion
+
+**Both are DPAC solids: row 23 is Gaia BH12 and row 33 is Gaia BH26.** The deep dive, with epoch RVs,
+ground RVs and literature, is `EXPLORE_ROW23.md`.
 
 | rank | Gaia DR3/DR4 id | star | P (d), e | K (km/s) | f_K | f_lo | K/K_pred | PM angle | RUWE DR3→DR4 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -109,7 +158,8 @@ Columns:
 - DR3 saw RV variation (15 km/s over 7 transits; mean −108 km/s against DR4's −80).
 - K/K_pred 0.91.
 
-A claim this large needs the most scrutiny.
+A claim this large needs the most scrutiny. **DPAC lists it as solid: Gaia BH15, M2 37.4 M☉**, the
+heaviest in their sample (M1 0.80). Their notes record the LPV classification, and they keep it solid.
 
 ### Astrometric orbit only: the orbit passes, but no RV check is possible
 
@@ -127,6 +177,7 @@ A claim this large needs the most scrutiny.
 - DR3's mean RV differs from DR4's (row 3: −30.5 against −3.4; row 14: −53.1 against −33.5). That is the
   shift orbital motion would give, but the evidence is only qualitative.
 - f_lo depends on M1 and the parallax, unlike f_K.
+- **All five are DPAC solids:** row 3 BH18, 4 BH7, 14 BH8, 24 BH14, 30 BH25.
 
 ### Found by the sweep alone (Arm B cannot see these)
 
@@ -134,17 +185,23 @@ A claim this large needs the most scrutiny.
 |---|---|---|---|---|---|
 | 460498563758448512 | cool giant, 5490 K, M_G −2.9, ~4.2 kpc | 98.2, 125 ± 4 | **19.8** | DR3 had the same orbit (98.7 d, K 149); the light curve is ellipsoidal at P/2 = 49.1 d (0.03 mag), as a real binary with a tidally stretched giant should be; a ≥ 20 M☉ star would outshine it and turn its colours hot | no astrometric orbit, though a dark companion implies ≥ 0.27 mas wobble (RUWE 1.18); DR3 and DR4 K differ (149 against 125); gof 9.1 |
 | 3401898906303342848 | B-type giant, 11 900 K, M_G −3.1 | 35.7, 99 ± 2 | 3.5 | on DPAC's own compact-companion list (q_min 0.95); its ellipsoidal period equals the RV period; DR3 had the same orbit | a B star with an "unseen" companion is the classic impostor (stripped star + fast-rotating star, as in LB-1 and HR 6819) |
-| 6081751760764752640 | F dwarf, M_G 3.6 | 1.88, 318 ± 11 | 6.3 | main-sequence star, high K | no ellipsoidal signal, which a 6 M☉ companion at 1.9 d should show; classifier says SOLARLIKE; gof 7.9. **Probably spurious** |
+| 6081751760764752640 | F dwarf, M_G 3.6 | 1.88, 318 ± 11 | 6.3 | main-sequence star, high K; **DPAC solid, Gaia BH4** (M2 8.3 M☉) | gof 7.9. ~~no ellipsoidal signal; probably spurious~~: **wrong.** That call read the variability classifier (SOLARLIKE) and had no light curve. DPAC's own period search finds 0.93894 d, half the orbit, which is ellipsoidal (paper §4.1) |
 
 ### Likely impostors, or not testable here
 
 - **Row 12** (2047645660063606144): the classifier says hot subdwarf (SDB, 1.00). Arm B's M1 assumes an
-  ordinary star, and an sdB is about 0.47 M☉, so f_lo is overstated.
-- **Row 17**: hot and faint (18 900 K, M_G 5.2), likewise subdwarf-like; flags F2 and F3.
-- **Row 41**: e = 0.90, the classic shape of a spurious fit; PM angle 13.5°.
+  ordinary star, and an sdB is about 0.47 M☉, so f_lo is overstated. **Correction: DPAC solid, Gaia
+  BH10.** DPAC agrees the star is an sdB and uses M1 0.45. The companion still comes out at 8.9 M☉,
+  and the paper links it to a Swift X-ray source.
+- **Row 17**: hot and faint (18 900 K, M_G 5.2), likewise subdwarf-like; flags F2 and F3. **Correction:
+  DPAC solid, Gaia BH6** (sdB, M1 0.45, M2 9.8 M☉).
+- **Row 41**: e = 0.90, the classic shape of a spurious fit; PM angle 13.5°. **Correction: DPAC solid,
+  Gaia BH16.** Their ground RVs confirm e = 0.90 (paper §3).
 - **Row 76**: the classifier says Cepheid (CEP, 1.00). Pulsation explains epoch RVs with χ²ν 18.
 - **Row 96**: the periodogram's 1.25 d peak beats the 2324 d orbit; χ²ν 713. Probably an inner binary or SB2.
-- **Giants 10, 15, 45, 56, 64, 67, 76 and 92**: F7, so a luminous companion is not excluded.
+- **Giants 10, 15, 45, 56, 64, 67, 76 and 92**: F7, so a luminous companion is not excluded. DPAC
+  grades 10, 15, 45, 56 and 92 as candidates (level 2). 64, 67 and 76 are not on its list. Row 96 is
+  also level 2.
 - **5546523656584044032** (sweep, f_K 25.4): a Be star (0.99). Disc emission distorts RVs, so this is
   the textbook impostor.
 - **The sweep's other rows:**
@@ -155,11 +212,14 @@ A claim this large needs the most scrutiny.
 
 ## Literature
 
-- **Web searches found no paper naming any of the ids above.** For the DR4-new orbits this is expected.
-- **The web is not the proper check; SIMBAD is.** SIMBAD's TAP service (`/simbad/sim-tap`) returned
-  HTTP 404 all session. `dr4_explore.py` fills the SIMBAD columns when it is re-run after CDS recovers.
-- **Treat "new" as provisional until then.** This matters most for 460498563758448512 and
-  3401898906303342848, which had public DR3 orbits.
+- **arXiv:2612.04279** (Gaia Collaboration, Mazeh et al., "Gaia DR4: Dormant black holes discovered in
+  binaries"; A&A accepted). It is the DPAC list above, and it grades 12 of this file's objects solid. Read here
+  as data: Table 1, §3–4, Table D.1 (ground-based verification RVs).
+- **arXiv:2612.02782** (Bashi et al.). It reanalyses the same RVS spectra with a line-integral method,
+  so it is not independent of Gaia. Its orbit for BH12 agrees with DR4 (`EXPLORE_ROW23.md`).
+- **SIMBAD** at CDS still returned 404. A peer session used the CfA mirror and found nothing within 30″
+  of BH12. The objects not on DPAC's list (460498563758448512, 3401898906303342848) still need the
+  SIMBAD check. Both had public DR3 orbits.
 
 ## Caveats that apply throughout
 
@@ -169,18 +229,22 @@ A claim this large needs the most scrutiny.
 - GSP-Phot temperatures and gravities assume a single star.
 - The proper-motion test samples the orbit uniformly, not at Gaia's real scan times. Expect about 20–30%
   scatter in `dpm_proj`.
+- Variability classifications are not light curves. The BH4 call shows the cost of reading one as the
+  other. `EPOCH_PHOTOMETRY` has returned HTTP 500 all day, so it is still pending.
 
 ## Next
 
-1. **SIMBAD.** Re-run once CDS is back.
-2. **Arm A's epochs.** Land them when DataLink recovers, then log per `RELEASE_DAY.md` §4.
-3. **Follow-up spectra.** Rows 23 and 33 first, then 460498563758448512 and row 1. Any approach to an
-   observatory or to astronomers is Finn's to approve.
+1. **SIMBAD** for 460498563758448512 and 3401898906303342848, the two non-DPAC sweep objects with DR3
+   orbits, once CDS is back.
+2. **Light curves** for the leads, once ESA serves `EPOCH_PHOTOMETRY`.
+3. **Follow-up spectra** are now DPAC's and others' to take for the solids: someone took a FEROS frame
+   of BH12 on 2026-12-04. Anything Lodestar might add, such as the forecasts in `EXPLORE_ROW23.md` or
+   an approach to astronomers, is Finn's to approve.
 
 ## What this means
 
-The pipeline's known-answer tests still hold, and the new checks agree with them: they recover BH1, BH2
-and BH3. Two Tier B stars, an F dwarf (row 23) and a K dwarf (row 33), pass every independent check I
-could find. Each seems to orbit something at least 7 and 3 times the Sun's mass that gives off no light,
-which is what a black hole looks like from here. These are leads chosen after looking at the data, not
-discoveries: each needs SIMBAD, then months of spectra, before anyone calls it a black hole.
+The Gaia team's own black-hole list, published this week, is a ready-made answer key, and Lodestar did
+well against it. Of the 25 systems Arm B kept, 22 are on that list and none is one the Gaia team
+refuted. It found 16 of their 26 best black holes, including both of our "new" leads (now Gaia BH12 and
+BH26). The nine it missed failed one parallax rule carried over from DR3, which is worth loosening in a
+future, pre-registered plan.
