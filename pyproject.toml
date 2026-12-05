@@ -1,5 +1,5 @@
 [project]
-name = "gaia-dark"
+name = "lodestar"
 version = "0.1.0"
 description = "A search for dormant black holes in Gaia binaries"
 readme = "README.md"
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-gaia-dark = "gaia_dark:main"
+lodestar = "gaia_dark:main"
 
 [project.optional-dependencies]
 tui = [
@@ -29,3 +29,6 @@ tui = [
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "gaia_dark"  # ponytail: frozen m1/m2/dr4 import gaia_dark, so the package keeps its name

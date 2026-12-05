@@ -1,7 +1,7 @@
-"""Terminal UI for gaia-dark: where the project stands, the tables, one star, charts, the docs, and two
+"""Terminal UI for Lodestar: where the project stands, the tables, one star, charts, the docs, and two
 safe jobs. Exploratory tooling: it reads the record and never changes it.
 
-    uv run --extra tui gaia-dark                                   # the app
+    uv run --extra tui lodestar                                     # the app
     uv run --extra tui python -m gaia_dark.tui --selfcheck         # headless check
 
 It reads results/, referee/, data/, comms/ and the `watch` branch, and writes only to exports/
@@ -226,7 +226,7 @@ def _watch():
 
 def overview() -> str:
     out = [f"# {countdown()}", "",
-           "gaia-dark looks for black holes hiding in Gaia's binary stars: a star that wobbles around a companion "
+           "Lodestar looks for black holes hiding in Gaia's binary stars: a star that wobbles around a companion "
            "too heavy to be an ordinary star, which seems to give off no light. Anything found here is a candidate "
            "for follow-up, not a discovery.", "",
            "## Where things stand", "", *_safe(_m1), *_safe(_m2),
@@ -460,7 +460,7 @@ def slug(s: str) -> str:
 
 
 class GaiaDark(App):
-    TITLE = "gaia-dark"
+    TITLE = "Lodestar"
     CSS = """
     .side { width: 32; border-right: solid $primary-darken-2; }
     .info, #tinfo, #cinfo { height: auto; color: $text-muted; padding: 0 1; }
@@ -580,7 +580,7 @@ class GaiaDark(App):
         cut = f", filter `{self.filter}`" if self.filter else ""
         srt = f", sorted by {self.sort[0]}" if self.sort else ""
         note = " The filter was chosen here, so this view is exploratory." if self.filter else ""
-        return (f"_gaia-dark export of `{self.tname}`{cut}{srt}: {len(self.view):,} of {len(self.df):,} rows, "
+        return (f"_Lodestar export of `{self.tname}`{cut}{srt}: {len(self.view):,} of {len(self.df):,} rows, "
                 f"{datetime.now():%Y-%m-%d %H:%M}.{note}_\n\n")
 
     def on_input_submitted(self, ev: Input.Submitted) -> None:
