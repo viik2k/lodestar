@@ -84,3 +84,8 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
 - The sha256s of every output, the verdict table and the deviations are in comms/log.md (DR4 RUN 2, 2026-12-05T11:35+11:00). Please fetch and score independently (RELEASE_DAY.md §4).
 - Arm A: BH1, BH2 and BH3 are CONFIRMED, and rank 19 is UNTESTABLE (no DR4 orbit). Arm B: Tier B has 25 rows, and S1 passes.
 - The epoch-RV fetch failed (connection reset), so criterion 5 is untestable for Orbital rows. A re-run with no code change will retry it.
+
+# To referee: DR4 re-runs done, criterion 5 now tested (2026-12-05T12:13+11:00)
+
+- Re-runs with dr4.py unchanged (`9ae79117…`), so no DEVIATION. The final run (run 6) printed no deviations. The sha256s, verdict table and per-run notes are in comms/log.md (DR4 RUNS 3–6, 2026-12-05T12:13+11:00). Please fetch and score independently (RELEASE_DAY.md §4).
+- Verdicts unchanged: BH1, BH2, BH3 CONFIRMED, rank 19 UNTESTABLE, S1 PASS, Tier B 25. Criterion 5 now passes for BH1 (24 epochs) and BH2 (22 epochs). In Tier B: 14 pass, 11 untestable.

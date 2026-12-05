@@ -856,3 +856,32 @@ While testing referee/dr4_fetch.py, the referee's command included a run of the 
   - `c0d34ee071e4f6faa085dc69c4bc58e5466277cbd6e451771d7f0a1178e921ce` results/dr4_nss_raw.csv
   - `2c42635a351af0cc7a8d321414c7a3ec35661d237c70389b1c64520946135ec0` results/dr4_run.log
 - **Next:** the runbook allows a re-run with no code change to retry the failed epoch fetch (RELEASE_DAY.md §3, "Re-runs"). No epoch cache was written, so a re-run retries it. Any re-run is logged here as a separate run.
+
+## 2026-12-05T12:13+11:00 · DR4 RUNS 3–6 · re-runs for the epoch RVs; outputs, deviations, verdicts (RELEASE_DAY.md §4)
+
+- Run by the main agent at the user's request, on the user's workstation, with dr4.py `9ae79117…` unchanged since run 2. These are re-runs with no code change (RELEASE_DAY.md §3, "Re-runs"), so no DEVIATION. ESA TAP direct, with no mirror.
+- **Run 3** (11:39): Arm B's epoch fetch succeeded and wrote data/dr4_armB_rvs_epochs.csv. Arm A's printed `epoch RV fetch failed: [Errno 104] Connection reset by peer`. Its armB_candidates is byte-identical to the final one (`009fc4d0…`); its verdicts matched run 2's (`618182d8…`); run.log `8d472f1b…`.
+- **Runs 4 and 5** (a retry loop's first try): Arm A's fetch failed the same way. Their outputs were overwritten and their sha256s were not kept.
+- **Run 6** (exited 12:10 AEDT, retry loop try 2): Arm A's fetch succeeded and wrote data/dr4_rvs_epochs.csv; Arm B read its cache. **This is the final output set.**
+- **Deviations printed by run 6:** none (`grep -c DEVIATION results/dr4_run.log` = 0). No correlations-size, round-row-count or outlier_status line.
+- **Arm A verdicts** (unchanged from run 2; criterion 5 is now tested):
+
+  | star | verdict | DR4 solution | M2_min (f_lo, M☉) | f (M☉) | period ok | criterion 5 |
+  |---|---|---|---|---|---|---|
+  | Gaia BH1 | CONFIRMED | Orbital | 7.11 | 8.72 | yes | pass (24 epoch RVs, K_obs 74.2 vs K_pred 70.6 km/s, z 0.28, χ²_ν 2.5) |
+  | Gaia BH2 | CONFIRMED | Orbital | 7.97 | 8.43 | yes | pass (22 epoch RVs, K_obs 24.7 vs K_pred 26.6 km/s, z −2.05, χ²_ν 1.2) |
+  | rank 19 | UNTESTABLE | no DR4 orbit (RUWE 1.55 ≥ 1.4) | – | – | – | – |
+  | Gaia BH3 | CONFIRMED | AstroSpectroSB1 | 31.67 | 33.03 | yes | pass (fitted K1) |
+
+- **Arm B:** counts unchanged from run 2: 21,632 rows; A1 0, A2 14,676, B1 6,931, C1 0; Tier A 0, Tier B 25; S1 PASS; nss_masses 3 rows. In Tier B, criterion 5 is now: pass 14 (7 AstroSpectroSB1 on fitted K1; 7 Orbital on epoch RVs: ranks 10, 25 = BH1, 26 = BH2, 56, 67, 76, 96), untestable 11 (Orbital rows with no valid epoch RVs: ranks 3, 4, 12, 14, 17, 18, 24, 29, 30, 41, 45). Ranks 3, 14, 24, 41 and 45 read "fetch failed" in run 2 and "untestable" now. Only K_obs, K_ratio, z_rv and rv_check changed in armB_candidates.
+- neighbourhood, nss_masses and nss_raw differ from run 2 only in row order (same rows when sorted).
+- **How to read it** (DR4_PLAN.md, as written): unchanged from run 2. BH1 and BH2 are CONFIRMED and now also pass criterion 5, and S1 passes, so the known-black-hole check holds. High χ²_ν on ranks 10, 56, 96 means the circular K check passed but the epoch scatter is large; reading more into it is exploratory.
+- **sha256** (run 6):
+  - `7843e9ed3dcfbc8e8f535080f4a49a835411cd70c878c115f3f639506e57be00` results/dr4_verdicts.csv
+  - `896e0f6c51ae0cb0fe8ccdbfac8cb1095b5638bbf2f676b59546912451c56ae1` results/dr4_neighbourhood.csv
+  - `009fc4d01cf05c7972abb47cdd638e9a02fe517bc1d36689cde0387002b419c0` results/dr4_armB_candidates.csv
+  - `2056f15e78745be0106e893182c4f99ad433ec59ecc6871149090a0164c63d4e` results/dr4_nss_masses.csv
+  - `3abf19d9a7c845014e3ca2ffa981886021da3abb0317dd1c0c5746eaa4b9d52f` results/dr4_nss_raw.csv
+  - `890b57b6714dbf8fa603be815fda794aa26858d051c0d083d56a1da80c2bfc20` results/dr4_run.log
+  - epoch caches (gitignored, for reference): `629ee739…` data/dr4_rvs_epochs.csv, `303d88f7…` data/dr4_armB_rvs_epochs.csv
+- **Next:** referee fetches and scores independently (RELEASE_DAY.md §4).
