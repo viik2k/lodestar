@@ -86,11 +86,12 @@ release-night run stopped on an I/O error; after the logged fix it completed on 
 - Of the systems Lodestar flagged that DPAC does not list, none survives as a black-hole candidate.
 
 **Why it is worth a note.** Black-hole candidate lists are usually built after looking at the data. Here
-the method was committed before the data, and an independent team's list scored it. *Correction:* the
-repo is private, so "public" is not yet true. GitHub's server-side record (activity API) shows the plan
+the method was committed before the data, and an independent team's list scored it. The repo was
+private until Finn made it public on 2026-12-05. GitHub's server-side record (activity API) shows the plan
 and code on GitHub at 2026-11-30T23:33Z, byte-identical to the freeze apart from DR4_PLAN.md's status
-line. The freeze commit b71cfb5 was only on Forgejo until 2026-12-05. Making the repo public, or
-archiving it on Zenodo, is Finn's call. Draft: `NOTE_DRAFT.md`. The
+line. The freeze commit b71cfb5 was only on Forgejo until 2026-12-05. Anyone can now check this
+without logging in: `curl https://api.github.com/repos/viik2k/lodestar/activity?direction=asc` lists
+master's creation at 354c3a4, and the frozen files at that commit hash to the FREEZE values. Draft: `NOTE_DRAFT.md`. The
 note can report what a small, open pipeline got right (precision), what it missed and why (recall), and
 that it found nothing new, which is itself useful.
 

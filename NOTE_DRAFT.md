@@ -11,7 +11,8 @@ facility keywords, and any affiliation or endorsement rule.
 
 Before anything leaves this repo:
 - [ ] Finn decides whether to submit at all, and the author line.
-- [ ] Make viik2k/lodestar public and/or archive it on Zenodo, so §2's timestamp claim can be checked.
+- [x] viik2k/lodestar made public 2026-12-05 (Finn). §2's timestamp is checkable without login.
+- [ ] Optional: archive a release on Zenodo for a DOI.
 - [ ] The referee's independent DR4 score (RELEASE_DAY.md §4) agrees with the numbers below.
 - [ ] Every reference checked against ADS. [verify] marks those not yet checked.
 - [ ] Optional: DR4's epoch RVs for 460498563758448512 against LAMOST's at the four overlapping
@@ -56,8 +57,8 @@ Eight flags mark known impostor patterns, such as a system bright enough to hide
 (flag F7). A flagged system is kept as "Tier B, needs follow-up". A known-answer arm re-tests Gaia BH1,
 BH2 and BH3, and the strongest DR3 lead of an earlier run of the same method.
 
-The plan, code and log are in a git repository. GitHub's server-side record shows the plan and code
-there on 2026-11-30 at 23:33 UTC, 2.5 days before DR4, byte-identical to the final freeze except for the
+The plan, code and log are in a git repository. GitHub's server-side record (its public repository
+activity API) shows the plan and code there on 2026-11-30 at 23:33 UTC (commit 354c3a4), 2.5 days before DR4, byte-identical to the final freeze except for the
 plan's status line. The freeze itself, recording sha256 hashes, was committed six minutes before the
 release to a private server and reached GitHub three days later. The release-night run stopped on an
 input/output error. A logged two-line fix (column-name case, and a DataLink parameter ESA had
@@ -107,7 +108,7 @@ inspection:
 ## 6. Data and code
 
 The plans, frozen code, release-night outputs, exploratory analyses and the full log are at
-https://github.com/viik2k/lodestar [and Zenodo DOI]. Freeze record: commits b71cfb5 (DR4 plan and code)
+https://github.com/viik2k/lodestar [Zenodo DOI, if archived]. Freeze record: commits b71cfb5 (DR4 plan and code)
 and 92a2af1 (triage method).
 
 *Acknowledgements.* This work used data from the ESA mission Gaia, processed by DPAC [standard Gaia
