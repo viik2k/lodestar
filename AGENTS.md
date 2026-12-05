@@ -1,4 +1,4 @@
-# gaia-dark
+# Lodestar
 
 A search for dormant black holes in Gaia binaries, by Finn (an enthusiast, not an astronomer).
 M1 is a known-answer test on DR3, M2 a frozen DR3 shortlist, and `DR4_PLAN.md` a pre-registered DR4

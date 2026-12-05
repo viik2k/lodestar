@@ -1,6 +1,9 @@
-# gaia-dark
+# Lodestar
 
 A search for dormant black holes in Gaia's binary stars, by Finn Henderson (an enthusiast, not an astronomer).
+
+Formerly gaia-dark. The Python package is still `gaia_dark`: the frozen code (`m1.py`, `m2.py`, `dr4.py`)
+imports it by that name, and changing it would break their sha256 freeze.
 
 Gaia measures how stars wobble on the sky. A star that wobbles around a companion too heavy to be an
 ordinary star, yet gives off no light, may be orbiting a black hole. This project ranks Gaia's orbits by
@@ -28,7 +31,7 @@ For the latest, open the app (below) on its Overview tab, or read `NOTES.md`.
 You need [uv](https://docs.astral.sh/uv/). It installs Python 3.14 and the dependencies for you.
 
 ```bash
-uv run --extra tui gaia-dark
+uv run --extra tui lodestar
 ```
 
 That opens the terminal app. The M1 tables and charts need `results/ranked.csv`, which is too big for

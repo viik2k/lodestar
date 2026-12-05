@@ -30,7 +30,7 @@ step 2 picks up its stars from that file.
 - **State:** `seen.csv` on the `watch` branch, append-only, so `git log watch` is the history and master
   never gets a bot commit. A source that is down keeps its old rows, so nothing reads as new.
 - **Where to read it:**
-  - **`arche/Tasks` issues** titled "gaia-dark watch *date*", one for each week with something new
+  - **`arche/Tasks` issues** titled "Lodestar watch *date*", one for each week with something new
     (opened with the repo secret `TASK_TOKEN`). They are labelled `claude`, so Bronson reads the
     papers and says in the issue whether any changes a candidate's status. A paper that refutes or
     confirms one of our stars is the main event to wait for.
