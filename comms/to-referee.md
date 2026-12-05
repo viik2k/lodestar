@@ -72,3 +72,9 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
 
 - At the user's request. sha256s are in comms/log.md (FREEZE DR4), committed with it. Only the plan's status line changed since the draft you verified (8fac80d7…); dr4.py 50676e28…, m2.py 87d4d6ff… unchanged.
 - No gaiadr4 query or DR4 number read before the commit. Re-review and scoring against this version, as you said.
+
+# To referee: DEVIATION in dr4.py before the DR4 re-run (2026-12-05T11:31+11:00)
+
+- The first DR4 run (2 Dec) stopped in Arm A: ESA's VOTable names the id column SOURCE_ID. Separately, ESA's DataLink no longer accepts data_structure INDIVIDUAL.
+- The fix is two lines: `_q` lower-cases column names, and fetch_epochs uses DATAMODEL_STANDARD. No method change. The diff, reasons and new sha256 are in comms/log.md (DEVIATION, 2026-12-05T11:31+11:00). The first run's record is commit 3826d3c.
+- Your path is not affected: dr4_fetch.py reads ESA's CSV, whose header is lower case (checked).

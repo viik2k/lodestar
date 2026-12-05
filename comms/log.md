@@ -806,3 +806,29 @@ While testing referee/dr4_fetch.py, the referee's command included a run of the 
 - Only DR4_PLAN.md's status line changed since the last referee-verified draft (8fac80d7…); dr4.py, m2.py and RELEASE_DAY.md are unchanged from it (RELEASE_DAY.md is the runbook, hashed for the record, not part of the method).
 - Last dry check: `dr4 dr3` self-checks pass; the DR3 rehearsal could not run (ARI TAP 403, ESA on its "preparing for DR4" page). The rehearsal on record is results/dr4_rehearsal_dr3.csv, and the code is unchanged since it.
 - Supersedes the UNFREEZE of 2026-11-29: the pre-release code is dr4.py at this commit. Any later change is a DEVIATION.
+
+## 2026-12-02T22:07+11:00 · RELEASE-DAY CHECKS · preflight and outlier_status (after the freeze at b71cfb5; no DEVIATION)
+
+- ESA's archive answered `SELECT TOP 1 source_id FROM gaiadr4.gaia_source` with a VOTable at 22:02 AEDT.
+- `dr4 preflight` against ESA directly (no mirror): PREFLIGHT PASS at 22:03, run twice with the same output. TAP_SCHEMA gave 699 column rows for all 8 tables, and every table checked ok. AstroSpectroSB1 and Orbital samples: 20/20 ρ(ϖ, a0) ≠ 0, semi_major_axis filled 20, a_thiele_innes filled 0. Campbell layout, so no Thiele–Innes fallback.
+- Hand check (RELEASE_DAY.md §2), released data model "Gaia DR4 Documentation release 1.0", §25.18.2 rvs_epoch_parameters_single (the draft's §17.2), from gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_spectroscopy/ssec_dm_rvs_epoch_parameters_single.html:
+  - The `outlier_status` table (columns radial_velocity, vbroad, grvs_mag, CCFmax) has RV checkmarks in rows {1, 4, 5, 6, 9, 11, 13, 15}, the same as the draft and as `OUTLIER` in dr4.py. Rows 1–7 are still not in binary order.
+  - §25.2 all_source_rvs, `rv_amplitude_robust` and `rv_nb_stat_transits_robust`: outlier transits are those with outlier_status "1,4,5,6,9,11,13 or 15".
+  - The epoch columns dr4.py reads (source_id, obs_time_rv, radial_velocity, radial_velocity_error, rv_validity_flag, outlier_status) are all listed. obs_time_rv is BJD TCB − 2,455,197.5 d, as dr4.py assumes, and rv_validity_flag is boolean.
+- No edit to dr4.py. Its hash is still 50676e28…; the run can go.
+
+## 2026-12-05T11:31+11:00 · DEVIATION · dr4.py release-day fixes: id column case and epoch-RV format (user approved, before the re-run)
+
+- **First run** (2026-12-02 22:09 AEDT; its record is commit 3826d3c): stopped in Arm A's matching with `AttributeError: 'DataFrame' object has no attribute 'source_id'` (dr4.py:271, pick_match). sha256 results/dr4_run.log `23e8ad9751036dffa38183af967f1db7bb586961b9fd4d07da94f260d5dfc9a7`, results/dr4_neighbourhood.csv `46455f34799ff467f7b556cfcfc18e330255154d147616d79fde2bd99860a9af`. No verdict, Arm B or masses file was written, and data/ held no DR4 cache.
+- **Cause 1.** ESA's TAP names the id column `SOURCE_ID` in the VOTable that astroquery's TapPlus reads, on all four DR4 tables dr4.py queries (dr3_neighbourhood, nss_two_body_orbit, all_source_astrometry, nss_masses). TAP_SCHEMA lists it as source_id and ESA's CSV output gives source_id. None of the checks could see it: preflight compares lower-cased names, the DR3 rehearsal ran on ARI (lower case), and the self-check uses a hand-built table.
+- **Cause 2**, found while checking: ESA's DataLink now refuses `data_structure="INDIVIDUAL"` ("deprecated - use 'DATAMODEL_STANDARD'"). The run would have caught it and logged "epoch RV fetch failed", leaving criterion 5 untestable for Orbital rows.
+- **Diff** (two lines):
+  ```
+  +    out.columns = out.columns.str.lower()  # in _q
+  -    ... data_structure="INDIVIDUAL")
+  +    ... data_structure="DATAMODEL_STANDARD")  # in fetch_epochs
+  ```
+- **How it was checked.** Only column names were looked at: one TOP 1 query per table, TAP_SCHEMA, and one DataLink product for a DR4 id from the first run's match table. No values were printed. The DATAMODEL_STANDARD product has source_id, obs_time_rv, radial_velocity, radial_velocity_error, rv_validity_flag and outlier_status, all in lower case. With the fix, the live query returns source_id. The first run's match table, lower-cased, matches all 4 stars. All self-checks pass.
+- **No method change.** No criterion, cut, seed or column choice changes. ARI's names were already lower case, so the DR3 rehearsal on record is unaffected.
+- **sha256** src/gaia_dark/dr4.py: `9ae79117f0789a2bc6413c01b3dfa9a1ed774aff41f2c456723e869351bfecc2`. It was 50676e28… at FREEZE DR4. DR4_PLAN.md, m2.py, m1.py and RELEASE_DAY.md are unchanged.
+- **Approval.** The user approved the fix ("I approve all your work") and asked the main agent to do the re-run ("do the run"). So the re-run is by the main agent on the user's workstation, not by the user as RELEASE_DAY.md assumes.
