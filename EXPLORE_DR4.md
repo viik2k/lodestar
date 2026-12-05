@@ -187,7 +187,7 @@ heaviest in their sample (M1 0.80). Their notes record the LPV classification, a
 
 | id | star | P (d), K | f_K | for | against |
 |---|---|---|---|---|---|
-| 460498563758448512 | cool giant, 5490 K, M_G −2.9, ~4.2 kpc | 98.2, 125 ± 4 | **19.8** | DR3 had the same orbit (98.7 d, K 149); the light curve is ellipsoidal at P/2 = 49.1 d (0.03 mag), as a real binary with a tidally stretched giant should be; a ≥ 20 M☉ star would outshine it and turn its colours hot | no astrometric orbit, though a dark companion implies ≥ 0.27 mas wobble (excess noise 0.05 mas, RUWE 1.17); the spectrum looks composite (GSP-Phot [M/H] −2.4, RVS templates 7000–7500 K, ESP-ELS type B); gof 9.1. ~~DR3 and DR4 K differ~~: DR3's K 149 ± 17 is 1.4σ from DR4. **Most likely a hot, luminous companion** (`WRITEUP_PLAN.md` §1) |
+| 460498563758448512 | cool giant, 5490 K, M_G −2.9, ~4.2 kpc | 98.2, 125 ± 4 | **19.8** | DR3 had the same orbit (98.7 d, K 149); the light curve is ellipsoidal at P/2 = 49.1 d (0.03 mag), as a real binary with a tidally stretched giant should be; a ≥ 20 M☉ star would outshine it and turn its colours hot | no astrometric orbit, though a dark companion implies ≥ 0.27 mas wobble (excess noise 0.05 mas, RUWE 1.17); the spectrum looks composite (GSP-Phot [M/H] −2.4, RVS templates 7000–7500 K, ESP-ELS type B); gof 9.1. ~~DR3 and DR4 K differ~~: DR3's K 149 ± 17 is 1.4σ from DR4. **LAMOST (9 MRS nights, 2019–2023) recovers P alone but gives K 61.9 ± 0.5 at the same γ, so f(M) 2.4 M☉**; NUV and U excess fit a B6–B8 dwarf of 3.5–5 M☉. **Not a black hole: a hot luminous companion** (below; `WRITEUP_PLAN.md` §1) |
 | 3401898906303342848 | B-type giant, 11 900 K, M_G −3.1 | 35.7, 99 ± 2 | 3.5 | on DPAC's own compact-companion list (q_min 0.95); its ellipsoidal period equals the RV period; DR3 had the same orbit | a B star with an "unseen" companion is the classic impostor (stripped star + fast-rotating star, as in LB-1 and HR 6819) |
 | 6081751760764752640 | F dwarf, M_G 3.6 | 1.88, 318 ± 11 | 6.3 | main-sequence star, high K; **DPAC solid, Gaia BH4** (M2 8.3 M☉) | gof 7.9. ~~no ellipsoidal signal; probably spurious~~: **wrong.** That call read the variability classifier (SOLARLIKE) and had no light curve. DPAC's own period search finds 0.93894 d, half the orbit, which is ellipsoidal (paper §4.1) |
 
@@ -222,8 +222,37 @@ heaviest in their sample (M1 0.80). Their notes record the LPV classification, a
 - **arXiv:2612.02782** (Bashi et al.). It reanalyses the same RVS spectra with a line-integral method,
   so it is not independent of Gaia. Its orbit for BH12 agrees with DR4 (`EXPLORE_ROW23.md`).
 - **SIMBAD** at CDS still returned 404. A peer session used the CfA mirror and found nothing within 30″
-  of BH12. The objects not on DPAC's list (460498563758448512, 3401898906303342848) still need the
-  SIMBAD check. Both had public DR3 orbits.
+  of BH12. The non-DPAC objects are covered in the next section.
+
+## Six non-DPAC objects: SIMBAD, literature, survey data (helper session, 2026-12-05)
+
+Gathered by the helper session (CfA SIMBAD/VizieR mirrors, MAST, arXiv TeX sources of 23 papers grepped
+for IDs and coordinates; no ADS token). Read as data. Exploratory.
+
+- **460498563758448512** (SIMBAD ATO J042.8633+56.0290, LP*/SB*; VSX SR, P 50.8 d). No paper discusses
+  it; Jayasinghe+23 lists it only in its full CDS table, grade D (DR3 significance 9.0, f(M) 30.5).
+  - **LAMOST RVs** (V/156, V/162; 42 MRS, 4 LRS exposures; `results/explore_lamost_460498563758448512.tsv`):
+    alone they find P 98.35 d; at DR4's P, K = 61.9 ± 0.5 km/s, γ −35.8 (DR4 γ −35.3), so
+    f(M) = 2.4 M☉ (asserted in `note.py`). Gaia's K is twice that. The DR3 orbit misses LAMOST by
+    50–100 km/s. Four LAMOST nights (2019-01, 2020-01) fall inside DR4's span; comparing them with DR4's
+    epoch RVs is pending (ESA DataLink reset on 2026-12-05).
+  - **UV:** GALEX NUV 18.60 (brightest within 3′) and IGAPS U 14.30 are 1–4 and 0.5–1.8 mag above a single
+    reddened F5–G8 giant. A B6–B8 dwarf at 3.1 kpc gives both, and its mass matches M2,min (3.8–5.6 M☉).
+    A ≥ 20 M☉ luminous star (NUV ≈ 12) is ruled out. LAMOST's pipelines disagree by ~1500 K in Teff.
+  - Not in APOGEE DR17 or SDSS-V DR19; no X-ray source (2RXS, CSC 2.1, 4XMM).
+- **3401898906303342848** (Arm B sweep, B giant): SIMBAD SB*. Jayasinghe+23 grade C, P 35.67 d,
+  f(M) 1.75 (half DR4's 3.5), remarks "ELL, ROT, HI": hydrogen lines near 860 nm, a hot component.
+- **2199766353613691392** (relaxed rank 20) and **5865217647344332928** (Arm B): no SIMBAD object, no
+  DR3 orbit, no papers.
+- **5609675068989104384** (Arm B; CD−28 3858, V 10.0): DPAC follow-up target "4" in 2612.04279 Table D.1,
+  one of the Fig. D.1 candidates outside the solid sample, though not in `bh_two_body_orbit`. Its six
+  FEROS RVs rise 74 → 123 km/s and level off over ~375 d.
+- **5258280842214814336** (Arm B): the classical Cepheid ASAS J100814−5856.6 (DCEPS, 3.77 d). VELOCE II
+  (Shetye+24, 2024A&A...690A.284S) gives P_orb 2458.6 ± 1.2 d, e 0.454, f(M) 0.471 ± 0.009 M☉. DR4's
+  2003 d disagrees, and no black hole is needed.
+
+So of Arm B's three unlisted giants, one is a known Cepheid binary with a small mass function and one
+is on DPAC's own follow-up list.
 
 ## Caveats that apply throughout
 
@@ -238,8 +267,8 @@ heaviest in their sample (M1 0.80). Their notes record the LPV classification, a
 
 ## Next
 
-1. **SIMBAD** for 460498563758448512 and 3401898906303342848, the two non-DPAC sweep objects with DR3
-   orbits, once CDS is back.
+1. **DR4 epoch RVs for 460498563758448512** at LAMOST's four in-span nights, once DataLink answers
+   (`dr4.fetch_epochs`, cache `data/explore_lead_460498563758448512_epochs.csv`).
 2. **Light curves** for the leads, once ESA serves `EPOCH_PHOTOMETRY`.
 3. **Follow-up spectra** are now DPAC's and others' to take for the solids: someone took a FEROS frame
    of BH12 on 2026-12-04. Anything Lodestar might add, such as the forecasts in `EXPLORE_ROW23.md` or

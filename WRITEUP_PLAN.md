@@ -39,9 +39,10 @@ K 125 ± 4 km/s and f(M) 19.8 ± 2.1 M☉.
   - ESP-ELS calls it type B, and its Hα sign suggests emission.
 
   That is what a cool giant diluted by a hot star looks like.
-- *Reading:* most likely a yellow giant with a massive, luminous hot companion. That would be an
-  interesting massive binary, but not a black hole. A single spectrum would settle it, since the hot
-  star's lines would show. If it goes in the note at all, it is an example of the impostor class.
+- *Settled by LAMOST* (helper session, 2026-12-05): nine nights of public LAMOST spectra find the same
+  period but K = 61.9 ± 0.5 km/s, so f(M) = 2.4 M☉, not 19.8. GALEX NUV and IGAPS U excess fit a
+  B6–B8 dwarf of 3.5–5 M☉, which matches that mass. Not a black hole. Details: `EXPLORE_DR4.md`,
+  "Six non-DPAC objects". In the note it is the worked impostor.
 
 **3132603018036157696** (A star, P 3.49 d): only 12 RV epochs, vbroad 244 km/s and e 0.35 at 3.5 d.
 Rapid rotation makes each RV poor, and an orbit that short should be circular, so this is probably a bad
@@ -57,10 +58,9 @@ fit. Its luminosity margin is 0.1 mag in any case.
 M2's DR3 rank 19 (DR3 4467000291193143808) is also not on DPAC's list, and DR4 gives it no orbit
 (UNTESTABLE).
 
-*Still open:*
-
-- the helper session's SIMBAD, literature and Bashi Table 1 checks on 460498563758448512 and the others;
-- whether DR3-era papers on high-mass-function SB1s already discuss it, since its DR3 f(M) was about 30 M☉.
+*Checked by the helper session:* no paper discusses it beyond catalogue tables (Jayasinghe+23 grade D).
+Of Arm B's three unlisted giants, 5258280842214814336 is a known Cepheid binary (f(M) 0.47 M☉) and
+5609675068989104384 is a DPAC follow-up target.
 
 ## 2. What the note would say instead
 
@@ -106,9 +106,10 @@ that it found nothing new, which is itself useful.
 ## 3. Venue and shape
 
 - **Research Notes of the AAS** (ROADMAP.md §5). It is short, screened by an editor rather than peer
-  reviewed, and indexed in ADS. The current limits, figure rules, any fee, the AI policy and whether an
-  affiliation is needed are being checked by the helper session; record them here when they arrive. A
-  fee is a money decision for Finn.
+  reviewed, and indexed in ADS. Rules (fetched 2026-12-05): 1,500 words all-in, abstract required (≤ 150), one
+  figure or one table but not both, no charge. AI use must be disclosed, never unsupervised, and the
+  text must be the author's; see the header of `NOTE_DRAFT.md`. Affiliation and endorsement rules were
+  not stated on the pages fetched.
 - **Alternatives, also Finn's call:**
   - a short email to the DPAC authors with the scorecard, as a courtesy or instead of a note;
   - an arXiv-only post, which may need an endorser;
@@ -134,8 +135,7 @@ solid, candidate and refuted systems, Arm B's 25, and the 9 parallax-cut misses.
 
 1. **The referee's independent DR4 score** (RELEASE_DAY.md §4) is not in `referee/` yet. The note's
    numbers must match it.
-2. **The helper's results:** SIMBAD and literature for the non-DPAC systems, the RNAAS rules, and exact
-   references for arXiv:2612.04279 and 2612.02782.
+2. ~~**The helper's results**~~: done 2026-12-05 (SIMBAD, literature, LAMOST, RNAAS rules).
 3. **DPAC's selection** (paper §2): see whether it says why systems like 460498563758448512 were not
    graded.
 4. **Finn decides:**

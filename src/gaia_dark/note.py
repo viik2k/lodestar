@@ -4,6 +4,7 @@ asserts each one, so the text cannot drift from the data.
 Writes results/note_fig1.png and .pdf. Run: uv run python -m gaia_dark.note
 """
 import matplotlib
+import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -44,6 +45,23 @@ def numbers() -> dict:
     return dict(n=n, m=m, kept=kept, plx_miss=plx_miss)
 
 
+def lamost() -> dict:
+    """460498563758448512: LAMOST MRS nightly coadds (VizieR V/156, V/162; gathered by the helper session),
+    circular fit at DR4's period. Exploratory."""
+    L = pd.read_csv(RESULTS / "explore_lamost_460498563758448512.tsv", sep="\t")
+    n = L[(L.type == "MRS") & (L.coadd == 1) & (L.rv.abs() < 300)].groupby("lamost_mjd").agg(  # drops one 600 km/s glitch
+        rv=("rv", "mean"), s=("rv_err", "max"))
+    P, e = 98.208937, 0.072006  # DR4 SB1 orbit
+    w = 2 * np.pi * (n.index.values + 0.5) / P
+    A = np.c_[np.ones_like(w), np.cos(w), np.sin(w)] / n.s.values[:, None]
+    (g, a, b), *_ = np.linalg.lstsq(A, n.rv.values / n.s.values, rcond=None)
+    K = np.hypot(a, b)
+    f = 1.0361e-7 * (1 - e**2) ** 1.5 * K**3 * P  # Msun, K in km/s, P in days
+    r = dict(nights=len(n), K=round(K, 1), gamma=round(g, 1), f=round(f, 1))
+    assert r == dict(nights=9, K=61.9, gamma=-35.8, f=2.4), r  # self-check: NOTE_DRAFT.md section 5
+    return r
+
+
 def figure(d: dict) -> None:
     m, kept = d["m"], d["kept"]
     sets = [kept[kept.confidence_level == 1], d["plx_miss"], kept[kept.confidence_level == 2],
@@ -79,5 +97,6 @@ def figure(d: dict) -> None:
 if __name__ == "__main__":
     d = numbers()
     print({k: v for k, v in d["n"].items()})
+    print("LAMOST 460498563758448512:", lamost())
     figure(d)
     print("wrote results/note_fig1.png, .pdf")
