@@ -213,8 +213,8 @@ heaviest in their sample (M1 0.80). Their notes record the LPV classification, a
 ## Literature
 
 - **arXiv:2612.04279** (Gaia Collaboration, Mazeh et al., "Gaia DR4: Dormant black holes discovered in
-  binaries"; A&A accepted). It is the DPAC list above, and it grades 12 of this file's objects solid. Read here
-  as data: Table 1, §3–4, Table D.1 (ground-based verification RVs).
+  binaries"; A&A accepted). It is the DPAC list above, and it grades 12 of this file's objects solid.
+  Read here as data: Table 1, §3–4, Table D.1 (ground-based verification RVs).
 - **arXiv:2612.02782** (Bashi et al.). It reanalyses the same RVS spectra with a line-integral method,
   so it is not independent of Gaia. Its orbit for BH12 agrees with DR4 (`EXPLORE_ROW23.md`).
 - **SIMBAD** at CDS still returned 404. A peer session used the CfA mirror and found nothing within 30″
