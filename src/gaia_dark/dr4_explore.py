@@ -80,11 +80,11 @@ def rv_diag(ep: pd.DataFrame, o) -> dict:
                 chi2_ls=np.sum(w * (y - yfit) ** 2) / (len(y) - 3))
 
 
-def dpm_pred(o, n: int = 400) -> np.ndarray:
+def dpm_pred(o, n: int = 400, win=DR3_WIN) -> np.ndarray:
     """Proper-motion offset (mas/yr; alpha*, delta) a linear fit over DR3's window takes from the photocentre
-    orbit. Uniform sampling: Gaia's real scan times differ, so expect ~20-30% scatter about it."""
+    orbit (win: another release's span). Uniform sampling: Gaia's real scan times differ, so expect ~20-30% scatter."""
     A, B, F, G = thiele_innes(o.a0_mas, *np.radians([o.arg_periastron, o.pos_ascending_node, o.inclination]))
-    t = np.linspace(*DR3_WIN, n)
+    t = np.linspace(*win, n)
     M = 2 * np.pi * ((((t - o.ref_epoch) * 365.25 - o.t_periastron) / o.period_d) % 1.0)
     E = M.copy()
     for _ in range(50):
