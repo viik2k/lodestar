@@ -67,6 +67,7 @@ def _q(sql: str, url: str = DR4_TAP, sync: bool = True) -> pd.DataFrame:
                for v in res["correlations"]]
         res.remove_column("correlations")
     out = res.to_pandas()
+    out.columns = out.columns.str.lower()  # DEVIATION 2026-12-05: ESA's VOTable names the id SOURCE_ID
     if vec is not None:
         out["correlations"] = vec
     return out
@@ -243,7 +244,7 @@ def fetch_epochs(ids, name: str) -> dict:
     if not path.exists():
         from astroquery.gaia import Gaia
         res = Gaia.load_data(ids=[str(i) for i in ids], data_release="Gaia DR4", format="csv",
-                             retrieval_type="EPOCH_PARAMETERS_RVS_SINGLE", data_structure="INDIVIDUAL")
+                             retrieval_type="EPOCH_PARAMETERS_RVS_SINGLE", data_structure="DATAMODEL_STANDARD")  # DEVIATION 2026-12-05: ESA dropped INDIVIDUAL
         pd.concat([t.to_pandas() for tabs in res.values() for t in tabs]).to_csv(path, index=False)
     ep = pd.read_csv(path)
     ok = (ep.rv_validity_flag.astype(str).str.lower().isin(["true", "1"])
