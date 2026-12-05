@@ -1,0 +1,18 @@
+DR4 TAP: https://gea.esac.esa.int/tap-server/tap
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/finn/Desktop/Repos/gaia-dark/src/gaia_dark/dr4.py", line 597, in <module>
+    main(arg)
+    ~~~~^^^^^
+  File "/home/finn/Desktop/Repos/gaia-dark/src/gaia_dark/dr4.py", line 441, in main
+    match = arm_a(dr4, tag)
+  File "/home/finn/Desktop/Repos/gaia-dark/src/gaia_dark/dr4.py", line 330, in arm_a
+    match = pick_match(nb)
+  File "/home/finn/Desktop/Repos/gaia-dark/src/gaia_dark/dr4.py", line 271, in pick_match
+    return dict(zip(best.dr3_source_id, best.source_id))
+                                        ^^^^^^^^^^^^^^
+  File "/home/finn/Desktop/Repos/gaia-dark/.venv/lib64/python3.14/site-packages/pandas/core/generic.py", line 6434, in __getattr__
+    return object.__getattribute__(self, name)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
+AttributeError: 'DataFrame' object has no attribute 'source_id'. Did you mean: 'dr3_source_id'?
