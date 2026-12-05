@@ -66,9 +66,9 @@ M2's DR3 rank 19 (DR3 4467000291193143808) is also not on DPAC's list, and DR4 g
 
 The result worth writing up is the pre-registered test, not a candidate.
 
-**Central claim (pre-registered).** A triage frozen before DR4 was run on all of DR4's orbits on release
-night. It kept 25 systems. DPAC's list, published three days later, grades 22 of them: 16 solid and
-6 candidate. It refutes none.
+**Central claim (pre-registered).** A triage frozen before DR4 was run on all of DR4's orbits. The
+release-night run stopped on an I/O error; after the logged fix it completed on 5 December. It kept
+25 systems. DPAC's list grades 22 of them: 16 solid and 6 candidate. It refutes none.
 
 - M2 v2.2 was frozen on 2026-11-29. DR4_PLAN and dr4.py were frozen at 21:54 AEDT on 2026-12-02, before
   the 22:00 release. The sha256s are in `comms/log.md`.
@@ -86,7 +86,11 @@ night. It kept 25 systems. DPAC's list, published three days later, grades 22 of
 - Of the systems Lodestar flagged that DPAC does not list, none survives as a black-hole candidate.
 
 **Why it is worth a note.** Black-hole candidate lists are usually built after looking at the data. Here
-the method and its hashes were public before the data, and an independent team's list scored it. The
+the method was committed before the data, and an independent team's list scored it. *Correction:* the
+repo is private, so "public" is not yet true. GitHub's server-side record (activity API) shows the plan
+and code on GitHub at 2026-11-30T23:33Z, byte-identical to the freeze apart from DR4_PLAN.md's status
+line. The freeze commit b71cfb5 was only on Forgejo until 2026-12-05. Making the repo public, or
+archiving it on Zenodo, is Finn's call. Draft: `NOTE_DRAFT.md`. The
 note can report what a small, open pipeline got right (precision), what it missed and why (recall), and
 that it found nothing new, which is itself useful.
 
