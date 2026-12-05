@@ -14,11 +14,10 @@ Run it with `uv run python -m gaia_dark.dr4_explore`.
 
 - **Arm B's epochs are in hand.** Run 3 fetched them into `data/dr4_armB_rvs_epochs.csv`: 423 transits
   over the Tier B rows.
-- **Arm A's fetch is still failing.** ESA's DataLink resets the connection (`[Errno 104]`) even for one
-  or two ids. A retry loop re-runs the unchanged `dr4.py` every 10 minutes. AGENTS.md's rule applies: the
-  query stays as written.
-- **BH1 and BH2 are covered anyway.** They are also Arm B rows (ranks 25 and 26), so their epoch RVs are
-  available already.
+- **Arm A's epochs came in on the sixth run** (12:10 AEDT, `dr4.py` unchanged, so no DEVIATION).
+  Criterion 5 now passes for BH1 (24 epochs, K 74.2 vs 70.6 predicted) and BH2 (22 epochs, K 24.7 vs
+  26.6). See comms/log.md, DR4 RUNS 3–6.
+- **BH1 and BH2 are also Arm B rows** (ranks 25 and 26), so the calibration below used Arm B's epochs.
 
 ## Methods (all exploratory)
 
