@@ -30,10 +30,14 @@ def dpac() -> pd.DataFrame:
     return b.merge(cached("explore_dr4_bh_notes.csv", notes), on="source_id")
 
 
-def arm_b_stages() -> pd.DataFrame:
-    """The frozen triage, as dr4.arm_b runs it, on the cached input: every row with its tier or fail stage."""
+def arm_b_stages(relax_plx: bool = False) -> pd.DataFrame:
+    """The frozen triage, as dr4.arm_b runs it, on the cached input: every row with its tier or fail stage.
+    relax_plx (exploratory, dr4_new.py): drop A2's DR3-calibrated parallax_over_error > 20000/P sub-cut,
+    the only place triage reads parallax_over_error."""
     n4 = pd.read_csv(DATA / "gaiadr4_armB.csv")
     d = to_m2(n4[n4.solution_type.isin(KEEP4)]).sort_values("f_Msun", ascending=False).reset_index(drop=True)
+    if relax_plx:
+        d["parallax_over_error"] = np.inf
     d.insert(0, "m1_rank", d.index + 1)
     side = ["corr_vec", "mass_flame", *SRC]
     t = triage(d.drop(columns=side), d[["source_id", "solution_type", *side]], T=T_DR4, keep=KEEP4,

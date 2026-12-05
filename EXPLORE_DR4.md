@@ -100,6 +100,10 @@ frozen method, it does not change it.
   - refuted: one, 5606657871648966016, which DPAC calls eclipsing and the sweep did not catch.
 - **Not on DPAC's list at any grade:** the sweep's 460498563758448512 and 3401898906303342848, and the
   Be star 5546523656584044032.
+- **Everything Lodestar flagged, against DPAC's list:** `src/gaia_dark/dr4_new.py` covers Arm B, Arm B
+  without the parallax sub-cut, and the sweep, and writes `results/explore_dr4_new_candidates.csv`.
+  56 systems are on no DPAC grade, and none survives as a black-hole candidate. `WRITEUP_PLAN.md` §1
+  has the screens.
 
 ## Leads
 
@@ -183,7 +187,7 @@ heaviest in their sample (M1 0.80). Their notes record the LPV classification, a
 
 | id | star | P (d), K | f_K | for | against |
 |---|---|---|---|---|---|
-| 460498563758448512 | cool giant, 5490 K, M_G −2.9, ~4.2 kpc | 98.2, 125 ± 4 | **19.8** | DR3 had the same orbit (98.7 d, K 149); the light curve is ellipsoidal at P/2 = 49.1 d (0.03 mag), as a real binary with a tidally stretched giant should be; a ≥ 20 M☉ star would outshine it and turn its colours hot | no astrometric orbit, though a dark companion implies ≥ 0.27 mas wobble (RUWE 1.18); DR3 and DR4 K differ (149 against 125); gof 9.1 |
+| 460498563758448512 | cool giant, 5490 K, M_G −2.9, ~4.2 kpc | 98.2, 125 ± 4 | **19.8** | DR3 had the same orbit (98.7 d, K 149); the light curve is ellipsoidal at P/2 = 49.1 d (0.03 mag), as a real binary with a tidally stretched giant should be; a ≥ 20 M☉ star would outshine it and turn its colours hot | no astrometric orbit, though a dark companion implies ≥ 0.27 mas wobble (excess noise 0.05 mas, RUWE 1.17); the spectrum looks composite (GSP-Phot [M/H] −2.4, RVS templates 7000–7500 K, ESP-ELS type B); gof 9.1. ~~DR3 and DR4 K differ~~: DR3's K 149 ± 17 is 1.4σ from DR4. **Most likely a hot, luminous companion** (`WRITEUP_PLAN.md` §1) |
 | 3401898906303342848 | B-type giant, 11 900 K, M_G −3.1 | 35.7, 99 ± 2 | 3.5 | on DPAC's own compact-companion list (q_min 0.95); its ellipsoidal period equals the RV period; DR3 had the same orbit | a B star with an "unseen" companion is the classic impostor (stripped star + fast-rotating star, as in LB-1 and HR 6819) |
 | 6081751760764752640 | F dwarf, M_G 3.6 | 1.88, 318 ± 11 | 6.3 | main-sequence star, high K; **DPAC solid, Gaia BH4** (M2 8.3 M☉) | gof 7.9. ~~no ellipsoidal signal; probably spurious~~: **wrong.** That call read the variability classifier (SOLARLIKE) and had no light curve. DPAC's own period search finds 0.93894 d, half the orbit, which is ellipsoidal (paper §4.1) |
 
