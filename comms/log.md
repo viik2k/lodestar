@@ -832,3 +832,27 @@ While testing referee/dr4_fetch.py, the referee's command included a run of the 
 - **No method change.** No criterion, cut, seed or column choice changes. ARI's names were already lower case, so the DR3 rehearsal on record is unaffected.
 - **sha256** src/gaia_dark/dr4.py: `9ae79117f0789a2bc6413c01b3dfa9a1ed774aff41f2c456723e869351bfecc2`. It was 50676e28… at FREEZE DR4. DR4_PLAN.md, m2.py, m1.py and RELEASE_DAY.md are unchanged.
 - **Approval.** The user approved the fix ("I approve all your work") and asked the main agent to do the re-run ("do the run"). So the re-run is by the main agent on the user's workstation, not by the user as RELEASE_DAY.md assumes.
+
+## 2026-12-05T11:35+11:00 · DR4 RUN 2 · outputs, deviations, verdicts (RELEASE_DAY.md §4)
+
+- Run by the main agent at the user's request, on the user's workstation, with dr4.py `9ae79117…` (the DEVIATION above, committed at a13349f before the run). Started 11:32 AEDT and exited 0. ESA TAP direct, with no mirror.
+- **Deviations printed by the run:** `epoch RV fetch failed: [Errno 104] Connection reset by peer`, printed twice, once for Arm A and once for Arm B. Criterion 5 (the RV-curve check) is therefore untestable for the Orbital rows: BH1, BH2, and 18 of the 25 rows in Arm B's Tier B. AstroSpectroSB1 rows use their fitted K1 and are tested. No correlations-size line was printed, so every row had a correlations vector of the expected size. No round-row-count line was printed, and no outlier_status line.
+- **Arm A verdicts:**
+
+  | star | verdict | DR4 solution | M2_min (f_lo, M☉) | f (M☉) | period ok | criterion 5 |
+  |---|---|---|---|---|---|---|
+  | Gaia BH1 | CONFIRMED | Orbital | 7.11 | 8.72 | yes | untestable (fetch failed) |
+  | Gaia BH2 | CONFIRMED | Orbital | 7.97 | 8.43 | yes | untestable (fetch failed) |
+  | rank 19 | UNTESTABLE | no DR4 orbit (RUWE 1.55 ≥ 1.4) | – | – | – | – |
+  | Gaia BH3 | CONFIRMED | AstroSpectroSB1 | 31.67 | 33.03 | yes | pass (fitted K1) |
+
+- **Arm B:** 21,632 DR4 orbit rows fetched (DR3's equivalent cut gave 371). Failures by stage: A1 0, A2 14,676, B1 6,931, C1 0. Tier A 0, Tier B 25. S1 PASS: BH1 Orbital B, BH2 Orbital B, BH3 AstroSpectroSB1 B. nss_masses: 3 rows, reported and not used.
+- **How to read it** (DR4_PLAN.md, read as written): BH1 and BH2 are CONFIRMED and S1 passes, so the known-black-hole check holds. Rank 19 is UNTESTABLE; fitting DR4's epoch astrometry would be a separate, exploratory step.
+- **sha256:**
+  - `618182d816acd59dd8461c22b891208219f6c06534d39bc5bff00300e26f2250` results/dr4_verdicts.csv
+  - `273586fa8068feb352d588eccd72cb353a490787903607fcf1135906781e0e6d` results/dr4_neighbourhood.csv
+  - `b6a2f5cbdadf4bb625243adb686d7783938a645931e2081fb818ca4cc5e9697d` results/dr4_armB_candidates.csv
+  - `6116603610183f9d4cbef5af66600ac6bc6cbb557a87d743c5b2945f0998b710` results/dr4_nss_masses.csv
+  - `c0d34ee071e4f6faa085dc69c4bc58e5466277cbd6e451771d7f0a1178e921ce` results/dr4_nss_raw.csv
+  - `2c42635a351af0cc7a8d321414c7a3ec35661d237c70389b1c64520946135ec0` results/dr4_run.log
+- **Next:** the runbook allows a re-run with no code change to retry the failed epoch fetch (RELEASE_DAY.md §3, "Re-runs"). No epoch cache was written, so a re-run retries it. Any re-run is logged here as a separate run.

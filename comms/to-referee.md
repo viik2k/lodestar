@@ -78,3 +78,9 @@ SendMessage to gaia-dark-72 failed ("not reachable"), so this file is the fallba
 - The first DR4 run (2 Dec) stopped in Arm A: ESA's VOTable names the id column SOURCE_ID. Separately, ESA's DataLink no longer accepts data_structure INDIVIDUAL.
 - The fix is two lines: `_q` lower-cases column names, and fetch_epochs uses DATAMODEL_STANDARD. No method change. The diff, reasons and new sha256 are in comms/log.md (DEVIATION, 2026-12-05T11:31+11:00). The first run's record is commit 3826d3c.
 - Your path is not affected: dr4_fetch.py reads ESA's CSV, whose header is lower case (checked).
+
+# To referee: DR4 run 2 done (2026-12-05T11:35+11:00)
+
+- The sha256s of every output, the verdict table and the deviations are in comms/log.md (DR4 RUN 2, 2026-12-05T11:35+11:00). Please fetch and score independently (RELEASE_DAY.md §4).
+- Arm A: BH1, BH2 and BH3 are CONFIRMED, and rank 19 is UNTESTABLE (no DR4 orbit). Arm B: Tier B has 25 rows, and S1 passes.
+- The epoch-RV fetch failed (connection reset), so criterion 5 is untestable for Orbital rows. A re-run with no code change will retry it.

@@ -1,18 +1,72 @@
 DR4 TAP: https://gea.esac.esa.int/tap-server/tap
-Traceback (most recent call last):
-  File "<frozen runpy>", line 203, in _run_module_as_main
-  File "<frozen runpy>", line 88, in _run_code
-  File "/home/finn/Desktop/Repos/gaia-dark/src/gaia_dark/dr4.py", line 597, in <module>
-    main(arg)
-    ~~~~^^^^^
-  File "/home/finn/Desktop/Repos/gaia-dark/src/gaia_dark/dr4.py", line 441, in main
-    match = arm_a(dr4, tag)
-  File "/home/finn/Desktop/Repos/gaia-dark/src/gaia_dark/dr4.py", line 330, in arm_a
-    match = pick_match(nb)
-  File "/home/finn/Desktop/Repos/gaia-dark/src/gaia_dark/dr4.py", line 271, in pick_match
-    return dict(zip(best.dr3_source_id, best.source_id))
-                                        ^^^^^^^^^^^^^^
-  File "/home/finn/Desktop/Repos/gaia-dark/.venv/lib64/python3.14/site-packages/pandas/core/generic.py", line 6434, in __getattr__
-    return object.__getattribute__(self, name)
-           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^
-AttributeError: 'DataFrame' object has no attribute 'source_id'. Did you mean: 'dr3_source_id'?
+DEVIATION: epoch RV fetch failed: [Errno 104] Connection reset by peer
+                                                                                       0                                                                         1                    2                    3
+name                                                                            Gaia BH1                                                                  Gaia BH2              rank 19             Gaia BH3
+dr3_source_id                                                        4373465352415301632                                                       5870569352746779008  4467000291193143808  4318465066420528000
+P3                                                                                 185.8                                                                      1352                 1648                  NaN
+f_lo_dr3_corr                                                                      6.868                                                                     5.385                24.05                  NaN
+verdict                                                                        CONFIRMED                                                                 CONFIRMED           UNTESTABLE            CONFIRMED
+note                                                                                                                                                                                                        
+ruwe                                                                               6.422                                                                     17.04                1.548                12.42
+rv_amp                                                                             266.7                                                                     45.49                  NaN                114.4
+rv_n                                                                                  30                                                                        22                 <NA>                   17
+solution_type                                                                    Orbital                                                                   Orbital                  NaN      AstroSpectroSB1
+P4                                                                                 185.3                                                                      1277                  NaN                 4143
+e4                                                                                0.4658                                                                    0.5198                  NaN                0.726
+a0_mas                                                                             2.696                                                                     3.689                  NaN                26.89
+parallax                                                                           2.058                                                                    0.7868                  NaN                 1.66
+f                                                                                  8.722                                                                     8.432                  NaN                33.03
+M2_min                                                                             7.105                                                                     7.974                  NaN                31.67
+f_lo_diag                                                                          7.137                                                                     7.983                  NaN                28.46
+period_ok                                                                           True                                                                      True                  NaN                 True
+two_K_pred                                                                         141.3                                                                     53.13                  NaN                115.9
+rv_ratio                                                                           1.888                                                                    0.8563                  NaN               0.9876
+p_low                                                                                  1                                                                    0.1507                  NaN               0.9138
+K_pred                                                                             70.65                                                                     26.57                  NaN                57.93
+K_obs                                                                                NaN                                                                       NaN                  NaN                56.76
+K_ratio                                                                              NaN                                                                       NaN                  NaN               0.9798
+z_rv                                                                                 NaN                                                                       NaN                  NaN               -1.039
+rv_check        untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)  untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)                  NaN     pass (fitted K1)
+P4_nearer_spec                                                                       NaN                                                                      True                  NaN                  NaN
+Arm B: async query on https://gea.esac.esa.int/tap-server/tap; it can sit QUEUED for hours (Arm A is already saved)
+INFO: Query finished. [astroquery.utils.tap.core]
+Arm B: 21632 DR4 orbit rows fetched (DR3's equivalent cut: 371)
+DEVIATION: epoch RV fetch failed: [Errno 104] Connection reset by peer
+Arm B fail A1: 0
+Arm B fail A2: 14676
+Arm B fail B1: 6931
+Arm B fail C1: 0
+tier
+fail    21607
+B          25
+ m1_rank           source_id   solution_type tier                                                    flags      f_lo    m2_min                                                                 rv_check
+       1 4144158418573343744 AstroSpectroSB1    B                                          F2_P>T;F4_giant 36.348508 36.348508                                                         pass (fitted K1)
+       2 4318465066420528000 AstroSpectroSB1    B                                          F2_P>T;F4_giant 31.626204 31.626204                                                         pass (fitted K1)
+       3 4631221011454900864         Orbital    B                                                          17.639662 17.639662 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+       4 1107730481491145216         Orbital    B                                           F8_rv_untested 13.645336 13.645336                                                               untestable
+      10 5334418414698679936         Orbital    B F3_plx_mismatch;F4_giant;F5_blend;F6_gof;F7_lum_not_excl  9.849564  9.849564 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      12 2047645660063606144         Orbital    B                                           F8_rv_untested  7.801148  9.018026                                                               untestable
+      14 1857856724589659776         Orbital    B                                                          10.233665 10.233665 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      15 2164495910384216064 AstroSpectroSB1    B                                 F4_giant;F7_lum_not_excl  7.595821  7.595821                                                         pass (fitted K1)
+      17  482419939396318208         Orbital    B                    F2_P>T;F3_plx_mismatch;F8_rv_untested  6.859364  6.859364                                                               untestable
+      18 5599968713481553664         Orbital    B                                    F2_P>T;F8_rv_untested  7.470623  8.550743                                                               untestable
+      23 2898663433685425024 AstroSpectroSB1    B                                          F3_plx_mismatch  8.869629 10.391169                                                         pass (fitted K1)
+      24 4103755493819511168         Orbital    B                                                           7.288144  7.288144 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      25 4373465352415301632         Orbital    B                               F1_scanlaw;F3_plx_mismatch  7.115929  7.115929 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      26 5870569352746779008         Orbital    B                                 F3_plx_mismatch;F4_giant  7.969747  7.969747 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      29 5370984769776187008         Orbital    B                                    F2_P>T;F8_rv_untested  4.337757  5.175124                                                               untestable
+      30 5842914917272391424         Orbital    B                                           F8_rv_untested  6.432356  6.432356                                                               untestable
+      33 6905816175086865792 AstroSpectroSB1    B                                          F3_plx_mismatch  7.328395  8.188643                                                         pass (fitted K1)
+      41 4235627310590648832         Orbital    B                                          F3_plx_mismatch  5.025514  5.025514 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      45 5523827331394385536         Orbital    B                        F4_giant;F5_blend;F7_lum_not_excl  5.520956  5.520956 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      56 5865791558052015872         Orbital    B                          F4_giant;F6_gof;F7_lum_not_excl  4.278494  4.278494 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      64 5609675068989104384 AstroSpectroSB1    B                                 F4_giant;F7_lum_not_excl  3.585739  3.585739                                                         pass (fitted K1)
+      67 5865217647344332928         Orbital    B                          F2_P>T;F4_giant;F7_lum_not_excl  3.623124  3.623124 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      76 5258280842214814336         Orbital    B                          F4_giant;F6_gof;F7_lum_not_excl  3.219734  3.219734 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+      92 2008602689332951808 AstroSpectroSB1    B                                 F4_giant;F7_lum_not_excl  3.133206  3.133206                                                         pass (fitted K1)
+      96 2008025716301531392         Orbital    B                                   F2_P>T;F7_lum_not_excl  3.268105  3.268105 untestable (epoch RV fetch failed: [Errno 104] Connection reset by peer)
+S1 Gaia BH1: Orbital B 
+S1 Gaia BH2: Orbital B 
+S1 Gaia BH3: AstroSpectroSB1 B 
+S1 PASS
+nss_masses: 3 rows saved
