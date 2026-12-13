@@ -7,24 +7,57 @@ imports it by that name, and changing it would break their sha256 freeze.
 
 Gaia measures how stars wobble on the sky. A star that wobbles around a companion too heavy to be an
 ordinary star, yet gives off no light, may be orbiting a black hole. This project ranks Gaia's orbits by
-how heavy the hidden companion must be, weeds out bad fits with checks written down in advance, and tests
-the shortlist against Gaia DR4 on release night (2 December 2026, 22:00 AEDT).
+how heavy the hidden companion must be, weeds out bad fits with checks written down in advance, and was
+tested on Gaia DR4, released 2 December 2026, with a method frozen before the release.
 
 Anything found here is a **candidate for follow-up**, not a discovery. Confirming a black hole takes
 spectra from a telescope over months.
 
+**How it's made.** Finn directs the work; AI agents (Claude, by Anthropic) write the code, run the
+queries and draft the documents. The "referee" is a separate AI agent session that checks the main
+agent's work without reading its code. It is not a professional astronomer, and nothing here has been
+peer reviewed.
+
 ![How heavy the hidden companions look, for 169,222 DR3 orbits](plots/logf_hist.png)
 
-## Where it stands (1 December 2026)
+## Where it stands (13 December 2026)
 
 | Step | What it does | Result |
 |---|---|---|
 | **M1** | Rank all 169,222 Gaia DR3 astrometric orbits by the mass function *f* | Done. The two known black holes come out at rank 26 (Gaia BH1) and 28 (Gaia BH2), in the top 0.02%. |
 | **M2** | Checks fixed in advance (`M2_PLAN.md`), run on every orbit with *f* over 0.5 M☉ | Frozen as v2.2. Of the 361 with a trustworthy orbit fit, 3 pass, all Tier B: rank 19, BH1 and BH2. |
-| **DR4 test** | Rerun on Gaia DR4 (`DR4_PLAN.md`): Arm A checks the shortlist and Gaia BH3, Arm B runs the M2 checks on every DR4 orbit | Rehearsed on DR3. The real run is on release night. |
-| **Watch** | Weekly check for new papers on our stars | Running on the Forgejo runner. |
+| **DR4 test** | Rerun on Gaia DR4 (`DR4_PLAN.md`): Arm A checks the shortlist and Gaia BH3, Arm B runs the M2 checks on every DR4 orbit | Done (5 December, after one logged two-line fix). BH1, BH2 and BH3 CONFIRMED; rank 19 UNTESTABLE (no DR4 orbit). Arm B kept 25 of 21,632 orbits, all Tier B, including all three known black holes. The referee's independent score is still to come. |
+| **Against DPAC's list** | Exploratory: Arm B's 25 against the Gaia team's own graded black-hole list (arXiv:2612.04279) | 16 are DPAC "solid", 6 "candidate", none refuted; the other 3 are giants the triage had flagged. It missed 10 of DPAC's 26 solid ones, 9 at one parallax cut. No new candidate beyond DPAC's list. See `EXPLORE_DR4.md`. |
+| **Write-up** | A short research note (`NOTE_DRAFT.md`) | Draft, not submitted. |
+| **Watch** | Weekly check for new papers on our stars | Running on a private Forgejo runner. |
 
-For the latest, open the app (below) on its Overview tab, or read `NOTES.md`.
+The release-night record is in `comms/log.md` (FREEZE DR4, DEVIATION, DR4 RUNS 3–6). For the latest,
+open the app (below) on its Overview tab.
+
+## Check the record yourself
+
+Git dates are set by the committer, so they prove nothing alone. GitHub's own push record does:
+
+```bash
+gh api 'repos/viik2k/lodestar/activity?direction=asc' --jq '.[] | [.timestamp, .ref, .after[0:7]] | @tsv'
+```
+
+| When (UTC) | Commit | What |
+|---|---|---|
+| 2026-11-29 02:58 | `92a2af1` | M2 method frozen (v2.2) |
+| 2026-11-30 23:33 | `354c3a4` | First push to GitHub, per GitHub's record. Holds the M2 method and the DR4 plan and code as later frozen, apart from `DR4_PLAN.md`'s status line (`git diff 354c3a4 b71cfb5`). |
+| 2026-12-02 10:54 | `b71cfb5` | DR4 freeze, with sha256s, six minutes before the release, on a private server. Reached GitHub on 5 December. |
+| 2026-12-02 11:09 | `3826d3c` | First run stopped: the archive named a column `SOURCE_ID`, not `source_id`. Its record was committed on 5 December. |
+| 2026-12-05 00:31 | `a13349f` | The only code change since the freeze, logged as a DEVIATION: two lines, no criterion changed. |
+| 2026-12-05 01:14 | `9da5e50` | Final outputs (run 6) and their sha256s. |
+
+Every frozen file and release-night output should match the sha256 logged for it:
+
+```bash
+sha256sum M2_PLAN.md DR4_PLAN.md RELEASE_DAY.md src/gaia_dark/{m1,m2,dr4}.py results/dr4_{verdicts,neighbourhood,armB_candidates,nss_masses,nss_raw}.csv results/dr4_run.log
+```
+
+Then compare with the FREEZE, DEVIATION and DR4 RUNS 3–6 entries in `comms/log.md`.
 
 ## Quick start
 
@@ -78,7 +111,9 @@ fails, try again later.
 | `uv run python -m gaia_dark.m2` | M2: the frozen v2.2 checks. Writes `results/m2_*.csv`. |
 | `uv run python -m gaia_dark.dr4 dr3` | The DR4 test rehearsed on DR3 data. Rewrites `results/dr4_rehearsal_dr3*.csv`. |
 | `uv run python -m gaia_dark.dr4 preflight` | Release night: checks that DR4's tables and columns are what the code expects. |
-| `uv run python -m gaia_dark.dr4` | Release night: the real DR4 run. Follow `RELEASE_DAY.md`, step by step. |
+| `uv run python -m gaia_dark.dr4` | The real DR4 run, already done (`RELEASE_DAY.md`). Running it again overwrites the release-night records in `results/`; restore them with `git checkout results/`. |
+| `uv run python -m gaia_dark.dr4_explore` | Exploratory follow-up on DR4 (`EXPLORE_DR4.md`). Also `dr4_dpac`, `dr4_new`, `dr4_lead`. |
+| `uv run python -m gaia_dark.note` | Recomputes and asserts every number in `NOTE_DRAFT.md`, and draws its figure. |
 | `uv run python -m gaia_dark.watch` | The watch's self-check. With a file (`watch STATE.csv`) it fetches new papers. |
 | `python3 -I referee/score.py …` | The referee's independent checks (stdlib only). See each script's header. |
 
@@ -99,10 +134,11 @@ fails, try again later.
 3. **The DR4 test.** DR4 covers 66 months of data where DR3 covered 34. Arm A gives each shortlisted star,
    plus Gaia BH3, a verdict: CONFIRMED, REFUTED or UNTESTABLE. CONFIRMED means DR4 shows the same orbit
    with a companion over 3 M☉. It is not proof, since DR4 includes DR3's data. Arm B runs the frozen M2
-   checks on every DR4 orbit. BH3 was never used to tune anything, so finding it there is the real test.
+   checks on every DR4 orbit. BH3 was never used to tune anything, so finding it there is an
+   out-of-sample check, though an easy one: Gaia's team found BH3 in this same data.
 4. **The watch.** `src/gaia_dark/watch.py` runs weekly (`.forgejo/workflows/watch.yml`). It checks SIMBAD
-   for new papers on our stars, and arXiv for new Gaia dark-companion papers, and opens an `arche/Tasks`
-   issue when something is new. Its state lives on branch `watch`.
+   for new papers on our stars, and arXiv for new Gaia dark-companion papers, and opens an issue in a
+   private tracker (`arche/Tasks`) when something is new. Its state lives on branch `watch`.
 
 What comes after DR4 is in `ROADMAP.md`.
 
@@ -112,18 +148,21 @@ What comes after DR4 is in `ROADMAP.md`.
   data it's judged on. Everything else is labelled exploratory.
 - **Frozen means byte-identical.** Each frozen file's sha256 is logged in `comms/log.md` under a FREEZE
   entry, and the referee checks it. The app's Overview shows whether each file still matches.
-- **A referee works separately.** `referee/` holds an independent reviewer's checks and scores. Only the
-  referee writes there.
+- **A referee works separately.** `referee/` holds the checks and scores of a separate AI agent session
+  that reviews the plans and recomputes results with its own stdlib-only scripts. Only the referee writes
+  there. It is a second pair of eyes, not peer review.
 - `comms/log.md` is append-only: decisions, freezes and deviations, in order.
 
 ## What's where
 
 | Path | What |
 |---|---|
-| `src/gaia_dark/` | `m1.py`, `m2.py` (frozen), `dr4.py`, `watch.py`, and `tui.py` (the app) |
-| `results/` | Outputs: the shortlist, the M2 triage, the DR4 rehearsal, the neutron-star check (S3) |
+| `src/gaia_dark/` | `m1.py`, `m2.py`, `dr4.py` (frozen), `watch.py`, `tui.py` (the app), and the exploratory `dr4_*.py` and `note.py` |
+| `results/` | Outputs: the shortlist, the M2 triage, the DR4 rehearsal and release-night run (`dr4_*`), exploratory tables (`explore_*`), the note's figure |
 | `M2_PLAN.md`, `DR4_PLAN.md` | The pre-registered methods |
 | `RELEASE_DAY.md` | Release night, step by step |
+| `EXPLORE_DR4.md`, `EXPLORE_ROW23.md` | Exploratory work after the DR4 run, including the comparison with DPAC's list |
+| `NOTE_DRAFT.md`, `WRITEUP_PLAN.md` | The draft research note (not submitted) and its plan |
 | `NOTES.md` | The lab notebook: what was done, what surprised us |
 | `ROADMAP.md` | The work after DR4 |
 | `comms/` | The decision log and notes to the referee |

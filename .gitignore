@@ -4,3 +4,4 @@ results/ranked.csv
 __pycache__/
 *.pyc
 exports/
+.ipynb_checkpoints/

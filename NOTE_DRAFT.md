@@ -1,5 +1,8 @@
+> **Draft, not submitted and not peer reviewed.** Drafted by an AI assistant for Finn to check and rewrite.
+> Don't cite or quote it; the numbers are checked, the wording is not final.
+
 <!--
-DRAFT for Finn. Not submitted, not public. Target: Research Notes of the AAS (RNAAS).
+DRAFT for Finn. Not submitted; public in the repo since 2026-12-05. Target: Research Notes of the AAS (RNAAS).
 
 RNAAS rules (journals.aas.org, fetched 2026-12-05 by the helper session): 1,500 words including title,
 headers, abstract (required, up to 150), captions, references and acknowledgements; one figure OR one
@@ -61,10 +64,10 @@ Eight flags mark known impostor patterns, such as a system bright enough to hide
 BH2 and BH3, and the strongest DR3 lead of an earlier run of the same method.
 
 The plan, code and log are in a git repository. GitHub's server-side record (its public repository
-activity API) shows the plan and code there on 2026-11-30 at 23:33 UTC (commit 354c3a4), 2.5 days before DR4, byte-identical to the final freeze except for the
+activity API) shows the plan and code there on 2026-11-30 at 23:33 UTC (commit 354c3a4), 1.5 days before DR4, byte-identical to the final freeze except for the
 plan's status line. The freeze itself, recording sha256 hashes, was committed six minutes before the
-release to a private server and reached GitHub three days later. The release-night run stopped on an
-input/output error. A logged two-line fix (column-name case, and a DataLink parameter ESA had
+release to a private server and reached GitHub on 5 December. The release-night run stopped on a
+column-name mismatch in the archive's output. A logged two-line fix (column-name case, and a DataLink parameter ESA had
 deprecated) changed no criterion or threshold, and the run completed on 5 December, when DPAC's list may
 already have been public. It is the only code change since the freeze. The runs were carried out by an AI agent on my workstation, at my direction.
 
