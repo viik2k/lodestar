@@ -4,20 +4,20 @@ This is a working plan, not a pre-registered one. The DR4 test is `DR4_PLAN.md` 
 `RELEASE_DAY.md`; nothing here changes it. Every step below that produces a result gets its own plan,
 frozen before it touches the data it is judged on, as M2 and DR4 were.
 
-## 0. Release night (2 December 2026, 22:00 AEDT)
+## 0. Release night (2 December 2026, 22:00 AEDT): done
 
-Run `RELEASE_DAY.md` once, on the workstation as rehearsed. Arm A's verdicts arrive in minutes; Arm B can
-sit in the archive's queue for hours. The referee scores independently.
+Run once by `RELEASE_DAY.md`; it completed on 5 December after one logged two-line fix. Verdicts and
+sha256s are in `comms/log.md` (DR4 RUNS 3–6). Still open: the referee's independent score (§4 there).
 
 It is a one-off by design. DR4 is a fixed catalogue until DR5 (about 2030), so the same code on the same
 data gives the same output. What changes over time is outside Gaia: papers on our stars, other surveys'
 data, and our own deeper use of DR4. Steps 2 to 5 are about those.
 
-## 1. Read the outcome (first week)
+## 1. Read the outcome (first week): done
 
-By `DR4_PLAN.md` "How to read the outcome", in order. If BH1 or BH2 is not CONFIRMED, or S1 fails on
-either, find out why before anything else here. Commit `results/dr4_armB_candidates.csv`: the watch in
-step 2 picks up its stars from that file.
+Read by `DR4_PLAN.md` "How to read the outcome": BH1 and BH2 CONFIRMED and S1 passes, so the
+known-answer check holds. `results/dr4_armB_candidates.csv` is committed, so the watch follows its 25
+stars. The comparison with DPAC's own black-hole list is exploratory (`EXPLORE_DR4.md`).
 
 ## 2. Candidate watch (runs on its own)
 

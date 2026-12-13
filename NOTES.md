@@ -446,3 +446,34 @@ Tier A = 0 in all three runs. Tier B in both v2.1 runs is rank 19, BH1 and BH2.
       far below that. The run now prints when Arm B is queued and how many rows came back, and flags a
       round count as possibly truncated.
     - Selfcheck passes; DR3 rehearsal outputs byte-identical; no DEVIATION printed.
+
+# DR4: the frozen test and what came after (2–5 December 2026)
+
+The full record is `comms/log.md` (FREEZE DR4, RELEASE-DAY CHECKS, DEVIATION, DR4 RUN 2, DR4 RUNS 3–6);
+this is the short version.
+
+- **Freeze.** `DR4_PLAN.md` and `dr4.py` frozen at b71cfb5, 21:54 AEDT, six minutes before the release.
+  The same plan and code (bar the status line) were on GitHub from 2026-11-30 (354c3a4).
+- **First run** (22:09 AEDT) stopped: ESA's VOTable names the id column `SOURCE_ID`. The preflight
+  compares lower-cased names and the rehearsal ran at ARI, so nothing before the release could see it.
+  Fixed with one line, plus one for a DataLink parameter ESA had deprecated. Logged as a DEVIATION,
+  approved by Finn, no criterion changed. The agent ran the re-runs, not Finn as `RELEASE_DAY.md` assumed.
+- **Final run** (run 6, 5 December; runs 3–5 retried a failing epoch-RV download with no code change):
+  - Arm A: BH1, BH2 and BH3 CONFIRMED; BH1 and BH2 also pass the RV-curve check on DR4's epoch RVs.
+    Rank 19, the DR3 shortlist's only new star, has no DR4 orbit, so it is UNTESTABLE.
+  - Arm B: 21,632 orbits in (DR3's cut gave 371), 25 kept, all Tier B, none Tier A. S1 passes.
+- **Exploratory, after DPAC's black-hole list came out** (`EXPLORE_DR4.md`, `EXPLORE_ROW23.md`): 16 of the
+  25 are DPAC "solid", 6 "candidate", none refuted; the other 3 are luminous giants flagged F7. Arm B
+  missed 10 of DPAC's 26 solid black holes: 9 at the parallax-over-error > 20000/P cut, 1 with no
+  astrometric orbit. No credible candidate turned up that DPAC doesn't already list.
+- **Still open.** The referee's independent DR4 score (`RELEASE_DAY.md` §4).
+
+## What surprised me (DR4)
+
+- The bug that stopped release night was in the one thing every check normalised away: letter case.
+- DR4 let 58 times as many orbits into the triage as DR3, and still only 25 came out.
+- Four calls I made before DPAC's list were wrong: rows 12, 17 and 41 were not impostors, and
+  6081751760764752640 was not spurious. Each is corrected in place in `EXPLORE_DR4.md`.
+- A cut calibrated on DR3 to remove spurious orbits cost most of the misses. It is a lesson for the next
+  pre-registered plan, not something to change after the fact.
+- LAMOST's spectra cut the most striking lead, 460498563758448512, from f = 19.8 M☉ to 2.4 M☉.
