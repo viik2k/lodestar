@@ -14,7 +14,9 @@ Before anything leaves this repo:
 - [x] viik2k/lodestar made public 2026-12-05 (Finn). §2's timestamp is checkable without login.
 - [ ] Optional: archive a release on Zenodo for a DOI.
 - [ ] The referee's independent DR4 score (RELEASE_DAY.md §4) agrees with the numbers below.
-- [ ] Every reference checked against ADS. [verify] marks those not yet checked.
+- [x] References checked 2026-12-05 against Crossref (each DOI's authors, volume and page) and the arXiv
+      source of 2612.04279. No Gaia DR4 summary paper is public yet, so the DR4 NSS documentation is cited.
+- [ ] Acknowledgement texts: Gaia's and LAMOST's standard wording, check against their current pages.
 - [ ] Optional: DR4's epoch RVs for 460498563758448512 against LAMOST's at the four overlapping
       nights (ESA DataLink reset on 2026-12-05; retry).
 Every Gaia number in §3–§5 is recomputed and asserted by `uv run python -m gaia_dark.note`, which also
@@ -44,7 +46,8 @@ frozen method against DPAC's own graded list (Gaia Collaboration, Mazeh et al. 2
 
 ## 2. Method and record
 
-The triage reads Gaia's two-body orbits with an astrometric component (Orbital and AstroSpectroSB1),
+The triage reads Gaia's two-body orbits (Gaia Collaboration, Prusti et al. 2016; Arenou et al. 2026)
+with an astrometric component (Orbital and AstroSpectroSB1),
 parallax above 5σ and astrometric mass function f > 0.5 M☉: 21,632 orbits in DR4. It has three stages:
 
 - **A:** orbit-quality cuts on significance, goodness of fit, parallax-over-error and eccentricity error,
@@ -63,8 +66,7 @@ plan's status line. The freeze itself, recording sha256 hashes, was committed si
 release to a private server and reached GitHub three days later. The release-night run stopped on an
 input/output error. A logged two-line fix (column-name case, and a DataLink parameter ESA had
 deprecated) changed no criterion or threshold, and the run completed on 5 December, when DPAC's list may
-already have been public. The fix is the only change to the code after the freeze, so the list could not
-shape the selection. The runs were carried out by an AI agent on my workstation, at my direction.
+already have been public. It is the only code change since the freeze. The runs were carried out by an AI agent on my workstation, at my direction.
 
 ## 3. Results
 
@@ -73,7 +75,7 @@ would land nearer the spectroscopic 1277 d than DR3's 1352 d; it is 1276.9 d. Th
 lead, which the plan predicted would be refuted, has no DR4 orbit, so it cannot be tested.
 
 **The full triage** kept 25 systems, all in Tier B. DPAC grades 16 of them solid and 6 candidate, and
-refutes none. Of DPAC's 71 refuted systems the triage kept none, and of its 29 candidates it kept 6.
+refutes none (DPAC lists 29 candidates and refutes 71 systems in all).
 The three it kept that DPAC does not list are luminous giants the triage flagged as able to hide a
 stellar companion. One is a known Cepheid binary whose ground-based orbit gives f(M) = 0.47 M☉
 (Shetye et al. 2024), and one is among DPAC's own follow-up targets. Figure 1 shows where these systems sit.
@@ -98,9 +100,9 @@ inspection:
 
 - **Gaia DR4 460498563758448512**, a reddened yellow giant with P = 98.2 d, K = 125 ± 4 km s⁻¹ and
   f(M) = 19.8 ± 2.1 M☉ (DR3 found a similar orbit; Jayasinghe et al. 2023 graded it low). Nine nights of
-  public LAMOST medium-resolution spectra (2019–2023) recover the period on their own but give
+  public LAMOST medium-resolution spectra (2019–2023; Cui et al. 2012; Zhao et al. 2012) recover the period on their own but give
   K = 61.9 ± 0.5 km s⁻¹ at the same systemic velocity, so f(M) = 2.4 M☉. A B6–B8 dwarf of 3.5–5 M☉ at
-  its distance could supply both that mass and the star's ultraviolet excess (GALEX NUV, IGAPS U), and
+  its distance could supply both that mass and the star's ultraviolet excess (GALEX NUV, Martin et al. 2005; IGAPS U, Monguió et al. 2020), and
   Gaia's own spectral fits disagree in the way a composite spectrum would make them.
 - **Gaia DR4 3132603018036157696**, a rapidly rotating A star (vbroad 244 km s⁻¹) with 12 RV epochs and
   e = 0.35 at P = 3.5 d, which looks like a poor orbit fit.
@@ -111,25 +113,47 @@ The plans, frozen code, release-night outputs, exploratory analyses and the full
 https://github.com/viik2k/lodestar [Zenodo DOI, if archived]. Freeze record: commits b71cfb5 (DR4 plan and code)
 and 92a2af1 (triage method).
 
-*Acknowledgements.* This work used data from the ESA mission Gaia, processed by DPAC [standard Gaia
-acknowledgement text], and from LAMOST [standard LAMOST text]. I used an AI assistant (Claude,
+*Acknowledgements.* This work has made use of data from the European Space Agency (ESA) mission
+Gaia (https://www.cosmos.esa.int/gaia), processed by the Gaia Data Processing and Analysis Consortium
+(DPAC, https://www.cosmos.esa.int/web/gaia/dpac/consortium). Funding for the DPAC has been provided by
+national institutions, in particular the institutions participating in the Gaia Multilateral Agreement.
+Guoshoujing Telescope (LAMOST) is a National Major Scientific Project built by the Chinese Academy of
+Sciences, funded by the National Development and Reform Commission, and operated by the National
+Astronomical Observatories, Chinese Academy of Sciences. I used an AI assistant (Claude,
 Anthropic) to write the analysis code, run the queries and draft this text, all under my direction; I
 checked [and rewrote] the text and verified the numbers [wording to match the AAS policy].
 
-*Software:* astroquery, astropy, matplotlib, numpy, pandas [citations and DOIs].
+*Software:* astroquery (Ginsburg et al. 2019), Astropy (Astropy Collaboration 2022), matplotlib
+(Hunter 2007), NumPy (Harris et al. 2020), pandas (pandas development team 2020).
 
 *Facilities:* Gaia, LAMOST, GALEX [verify keywords].
 
-## References [verify every entry against ADS]
+## References
 
-- El-Badry, K., Rix, H.-W., Quataert, E., et al. 2023a, MNRAS, 518, 1057 [verify]
-- El-Badry, K., Rix, H.-W., Cendes, Y., et al. 2023b, MNRAS, 521, 4323 [verify]
-- Gaia Collaboration, Mazeh, T., et al. 2026, arXiv:2612.04279, A&A, accepted [verify]
-- Gaia Collaboration, Panuzzo, P., et al. 2024, A&A, 686, L2 [verify]
-- Halbwachs, J.-L., Pourbaix, D., Arenou, F., et al. 2023, A&A, 674, A9 [verify]
-- Jayasinghe, T., et al. 2023, MNRAS, 521, 5927 [verify]
-- Shetye, S., et al. 2024, A&A, 690, A284 [verify]
-- Gaia DR4 release, GALEX, IGAPS and LAMOST papers [find citations]
+- Arenou, F., et al. 2026, Gaia DR4 Documentation, ch. 11, Non-single stars (ESA/DPAC)
+- Astropy Collaboration, Price-Whelan, A. M., et al. 2022, ApJ, 935, 167
+- Cui, X.-Q., et al. 2012, RAA, 12, 1197
+- El-Badry, K., et al. 2023a, MNRAS, 518, 1057
+- El-Badry, K., et al. 2023b, MNRAS, 521, 4323
+- Gaia Collaboration, Mazeh, T., et al. 2026, A&A, accepted, arXiv:2612.04279
+- Gaia Collaboration, Panuzzo, P., et al. 2024, A&A, 686, L2
+- Gaia Collaboration, Prusti, T., et al. 2016, A&A, 595, A1
+- Ginsburg, A., et al. 2019, AJ, 157, 98
+- Halbwachs, J.-L., et al. 2023, A&A, 674, A9
+- Harris, C. R., et al. 2020, Nature, 585, 357
+- Hunter, J. D. 2007, CSE, 9, 90
+- Jayasinghe, T., et al. 2023, MNRAS, 521, 5927
+- Martin, D. C., et al. 2005, ApJL, 619, L1
+- Monguió, M., et al. 2020, A&A, 638, A18
+- pandas development team 2020, pandas, Zenodo, doi:10.5281/zenodo.3509134
+- Shetye, S. S., et al. 2024, A&A, 690, A284
+- Zhao, G., et al. 2012, RAA, 12, 723
+
+<!-- DOIs, checked on Crossref 2026-12-05: 10.1093/mnras/stac3140, 10.1093/mnras/stad799,
+10.1051/0004-6361/202449763, 10.1051/0004-6361/201629272, 10.1051/0004-6361/202243969,
+10.1093/mnras/stad909, 10.1051/0004-6361/202450185, 10.1086/426387, 10.1051/0004-6361/201937333,
+10.1088/1674-4527/12/9/003, 10.1088/1674-4527/12/7/002, 10.3847/1538-4357/ac7c74,
+10.3847/1538-3881/aafc33, 10.1109/mcse.2007.55, 10.1038/s41586-020-2649-2 -->
 
 ---
 
