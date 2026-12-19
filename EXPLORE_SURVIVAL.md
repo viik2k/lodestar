@@ -150,9 +150,36 @@ section is the record. Whatever the result, it is reported as it comes out.
 - Run: `uv run --with scikit-learn python -m gaia_dark.survival_clf` (scikit-learn is not a project
   dependency; `--with` keeps the lockfile untouched).
 
+## Survival classifier: results (2026-12-19, exploratory, run once as planned)
+
+`uv run --with scikit-learn python -m gaia_dark.survival_clf` (34 s on CT124) → `results/explore_survival_clf_*.csv`.
+It is the plan above, unchanged. Two things in the plan were off. It says "13 features" but lists 14, and
+the 14 were used. Fold 0 has 36,879 rows, not "about 33,000".
+
+| label | fold-0 base rate | AUC | AP | Brier | best single feature (AUC) | other folds' AUC | verdict |
+|---|---|---|---|---|---|---|---|
+| `lost` (no DR4 orbit) | 5.95 % | **0.787** | 0.276 | 0.0496 | P / 1038 d (0.633) | 0.769–0.790 | **useful** |
+| `lost_P` (lost or new period) | 13.95 % | **0.848** | 0.522 | 0.0888 | σP/P (0.707) | 0.844–0.850 | **useful** |
+
+- **It beats one column by a lot:** +0.15 AUC on `lost`, against a line of +0.02. The fold spread
+  (0.769–0.790) is small next to that margin, so the gap isn't one lucky patch of sky.
+- **What it uses (permutation importance, AUC drop):** P / 1038 d 0.153, goodness of fit 0.107, G mag 0.044,
+  NAL 0.017. Everything else is below 0.014. Significance and a0/σ(a0) add almost nothing once those are in,
+  which matches the counts above: significance decides the period, not whether the orbit exists.
+- **Calibration where Lodestar cares:** the 371 Arm-B-like rows have a mean out-of-fold P(lost) of 0.077,
+  against an observed 0.078. For P(lost_P) it is 0.262 against 0.296.
+- **The M2 shortlist (information only, out-of-fold):** rank 19, the one DR4 dropped, scores P(lost) =
+  **0.76**. Ranks 26 and 28, which survived, score 0.17 and 0.04. One star is an anecdote, not a test. But
+  DR3-only numbers flagged the shortlist's failure well before DR4 did.
+- **Limits:** `lost` can mean a pipeline choice, not a fake orbit (see Arm B above), and `lost_P` carries the
+  period bias. A score trained on DR3 → DR4 says how much to trust a DR3 orbit. Applied to DR4 orbits, it
+  predicts DR5 survival only loosely: DR4 has twice the epochs, so its scale will be off.
+
 ## What this means
 
 Gaia DR4 brought back about 94 % of DR3's orbits, and 86 % with the same period. The ones that vanished are
-mostly low-significance, badly fitting or very short-period. For the black-hole hunt, on DR3 about 1 in 13
-of the heavy-companion orbits Arm B starts from was not real enough to come back. Nearly 1 in 3 came back
-with a different period, so a DR3-only mass is shakier than the orbit catalogue makes it look.
+mostly badly fitting, very short-period or near the edge of what DR3 could see. A model on DR3's own
+numbers picks them out (AUC 0.79), and it would have flagged the one shortlist star DR4 dropped. Many of the
+"different period" cases are not wrong orbits: DR3 measured periods longer than its 34-month window too
+short, by a median of 26 % at 1.25–1.5 × and 78 % beyond 2 ×, so the period check is stricter than it should
+be there.
