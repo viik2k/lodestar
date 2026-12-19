@@ -58,11 +58,43 @@ Outputs: `results/explore_survival_bins.csv`, `results/explore_survival_armB_dr3
   single stars). P > 1038 d: the orbit usually returns, with a different period (56–62 % agree at P > 2 × 1038 d).
 - **RUWE barely matters** once a star has a DR3 orbit (83–92 % same period across all RUWE bins and both types).
 
-**An "I think", not verified: DR3 periods near the baseline look biased short.** 13,370 orbits come back
-with a period outside criterion 2. 11,273 of them (84 %) had DR3 P between 519 and 1038 d, and the median
-P_DR4 / P_DR3 over all 13,370 is 1.24 (quartiles 1.13–1.45). That is what a 1038 d window fitting an orbit
-about as long as itself would do. Not yet checked: the ratio as a function of P_DR3 / 1038 d, or against
-DR4's period errors. If it holds, Arm A's 10 % period window is tight for DR3 orbits of 500–1038 d.
+## DR3 periods past the span are biased short (checked 2026-12-19, exploratory)
+
+`uv run python -m gaia_dark.survival_period` (reads the cached tables, no query) →
+`results/explore_survival_period_bias.csv`. For the 158,242 DR3 orbits that came back as DR4 orbits, it
+compares P_DR4 / P_DR3 and the pull (P_DR4 − P_DR3) / √(σ²_DR4 + σ²_DR3), **binned by the DR4 period**.
+
+Why DR4's period and not DR3's: DR4's errors are 0.3–2 % against DR3's 1–19 %, so DR4 is close to the truth.
+Binning on the noisy DR3 value makes regression to the mean look like a bias at both ends. Binned by P_DR3,
+the ratio falls below 1 past 1.25 × 1038 d. That was the artefact, and it vanishes once binned by P_DR4.
+
+| P_DR4 / 1038 d | n | median P4/P3 | IQR | median pull | pull > +3σ | pull < −3σ | same period (crit. 2) |
+|---|---|---|---|---|---|---|---|
+| < 0.25 | 18,558 | 1.000 | 0.997–1.003 | −0.03 | 2.7 % | 3.0 % | 99.8 % |
+| 0.25–0.5 | 39,080 | 1.000 | 0.993–1.006 | −0.07 | 2.6 % | 3.0 % | 99.9 % |
+| 0.5–0.75 | 57,102 | 1.000 | 0.990–1.011 | +0.05 | 4.1 % | 2.3 % | 98.2 % |
+| 0.75–0.9 | 18,162 | 1.004 | 0.977–1.034 | +0.15 | 8.2 % | 0.7 % | 89.3 % |
+| 0.9–1.0 | 7,840 | 1.023 | 0.977–1.088 | +0.42 | 12.7 % | 0.3 % | 77.8 % |
+| 1.0–1.1 | 5,197 | 1.058 | 0.989–1.157 | +0.80 | 18.1 % | 0.2 % | 61.4 % |
+| 1.1–1.25 | 4,597 | 1.124 | 1.010–1.262 | +1.23 | 25.9 % | 0.2 % | 57.0 % |
+| 1.25–1.5 | 3,792 | 1.256 | 1.041–1.451 | +1.96 | 37.3 % | 0.1 % | 48.3 % |
+| 1.5–2 | 2,594 | 1.475 | 1.085–1.795 | +2.89 | 48.8 % | 0.0 % | 35.2 % |
+| ≥ 2 | 1,320 | 1.779 | 1.192–2.405 | +2.93 | 48.9 % | 0.0 % | 26.5 % |
+
+- **Verified, as far as DR4 is the truth:** when the real period (DR4's) is past ~0.9 × the DR3 span, DR3
+  underestimated it, by a median of 6 % at 1.0–1.1 × and 78 % beyond 2 ×. The pulls go one way only (≤ 0.3 %
+  below −3σ, up to 49 % above +3σ), so DR3's quoted period errors do not cover it.
+- **Control:** below 0.5 × the span, the pulls are centred on zero and symmetric (asserted in the code).
+  Their tails (2.6–3.0 % beyond 3σ each side, against 0.13 % for a Gaussian) say the combined errors run a
+  little small, but not in one direction.
+- **What it does to Lodestar:** of the 342 Arm-B-like rows that came back as DR4 orbits, 81 failed criterion
+  2. 67 of those came back longer, and 63 have P_DR4 > 0.9 × 1038 d. Same-period agreement is 88.9 % for
+  P_DR4 ≤ 0.9 × the span and 65.0 % above it. So most of Arm B's "different period" losses are this bias,
+  not wrong orbits, and criterion 2's 10 % window (for P_DR3 < 1038 d) is too tight near the span. Nothing
+  frozen changes. DR4's own periods past *its* span (~2,000 d) will carry the same bias, and DR4 > 2 × 1038 d
+  is already past it, so the last row is a lower limit.
+- **Not checked:** whether a0, and so the mass function, is biased with it (that needs DR4's Thiele–Innes
+  constants, which the cached query did not fetch).
 
 ## Arm B's expected false-positive rate (the number ROADMAP.md §3 asked for)
 
@@ -83,11 +115,40 @@ How to read it, with its limits:
 - It **does not carry over to DR4's own orbits**. DR4 has about twice the epochs, so its orbits should fail
   less often. The real test of DR4 orbits needs DR5.
 
-## Not done yet
+## Survival classifier: the plan, written before training (2026-12-19)
 
-- The classifier on DR3-only features (ROADMAP.md §3, second half). The structure above says it is worth
-  doing. Its train/test split and metric must be written down before training.
-- The P_DR4 / P_DR3 bias check above.
+Exploratory under AGENTS.md: it trains on DR4 outcomes, so no result here is pre-registered in the
+`comms/log.md` sense. The plan is still committed before any model is fitted, and the commit that adds this
+section is the record. Whatever the result, it is reported as it comes out.
+
+- **Question:** can DR3-only numbers predict whether a DR3 orbit comes back in DR4, better than the best
+  single DR3 column can?
+- **Rows:** the 168,065 DR3 orbits in `data/explore_survival.csv`, one per (source, solution type).
+- **Primary label:** `lost` = no DR4 Orbital/AstroSpectroSB1 solution (5.8 %). **Secondary:** `lost_P` = lost
+  or a different period under criterion 2. The secondary label carries the period bias above, so it is
+  reported but not judged.
+- **Features (DR3 only, 13):** solution type, P / 1038 d, σP/P, eccentricity, a0, a0/σ(a0), significance,
+  goodness of fit, efficiency (`eff`), number of along-scan points (`NAL`), RUWE, G mag, parallax/σ, and
+  mass function f. No DR4 column, and no transforms (trees don't need them).
+- **Split:** by sky, so neighbours in the scanning law don't leak. Fold = HEALPix level-2 pixel
+  (source_id // (2^35 · 4^10)) mod 5, giving 5 folds of about 33,000 rows each. **Fold 0 is the test set**, scored once.
+  Folds 1–4 train it. The same model is refit on each of the 5 folds in turn, giving out-of-fold scores for
+  every row and a spread across folds. Those are reported, not used to choose anything.
+- **Model, fixed now and not tuned:** scikit-learn `HistGradientBoostingClassifier(learning_rate=0.05,
+  max_iter=500, early_stopping=True, validation_fraction=0.1, random_state=0)`. Early stopping uses
+  training rows only.
+- **Metrics on fold 0:** ROC AUC, average precision (AP) for `lost` (chance = the base rate), and Brier score.
+- **Baselines:** the ROC AUC of each of the 13 features alone. The direction is picked on the training folds,
+  and the best one is the baseline.
+- **Success line:** **useful** if the classifier's fold-0 AUC beats the best single feature by ≥ 0.02,
+  otherwise **no better than one column**. Both are results.
+- **Also reported:**
+  - the mean out-of-fold P(lost) of the 371 Arm-B-like rows, against their observed 7.8 % (a calibration
+    check where it matters);
+  - permutation importance on fold 0;
+  - the out-of-fold scores of the M2 shortlist stars (`results/m2_candidates.csv`), as information only.
+- Run: `uv run --with scikit-learn python -m gaia_dark.survival_clf` (scikit-learn is not a project
+  dependency; `--with` keeps the lockfile untouched).
 
 ## What this means
 
