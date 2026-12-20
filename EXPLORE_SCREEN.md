@@ -50,6 +50,54 @@ Outputs: `results/explore_screen_sample_summary.csv` (score quantiles, tail coun
 - BH1 (P = 186 d) and BH2 (P = 1277 d) are reported, no pass line: BH1's orbit is short enough to average out
   over both windows, so it should *not* stand out; BH2's might.
 
-## Results
+## Results (run 2026-12-20, code as committed with this section)
 
-(filled in after the run)
+**Known-answer test: STRONG PASS.** Gaia BH3 scores Δv_t = 30.6 km/s (z_pm = 39.6, |ΔPM| ≈ 10.6 mas/yr at
+ϖ = 1.64 mas). In the sample, 39 of 3,209,792 stars score higher: top **0.0012 %**, against a strong-pass line
+of 0.1 %. Scaled to the whole population (~64 M stars), **~780 stars outrank BH3 (95 %: 555–1,066)**.
+
+| | Δv_t (km/s) | z_pm | DR3 / DR4 RUWE | stars above it in the sample | top fraction | by z_pm alone |
+|---|---|---|---|---|---|---|
+| Gaia BH3 | 30.6 | 39.6 | 3.41 / 12.4 | 39 | 0.0012 % | 0.16 % |
+| Gaia BH1 | 2.1 | 6.8 | 7.64 / 6.42 | 119,867 | 3.7 % | 7.9 % |
+| Gaia BH2 | outside the population: its DR3 single-star ϖ/σ is 6.4 (≤ 10) | | | | | |
+
+- The physical score earns its place: ranked on significance (z_pm) alone, BH3 sits at 0.16 %, about 130×
+  further down the list than on Δv_t.
+- BH1 does not stand out, as predicted (186 d averages out over both windows).
+- **BH2 falls out of the population**, and that is a finding, not a footnote: the orbit spoils DR3's
+  5-parameter fit, so its single-star parallax is only 6.4σ (its NSS parallax is far better). A ϖ/σ cut on the
+  single-star solution throws away exactly the perturbed stars a screen like this hunts for. A full-sky run
+  should take the parallax from the NSS solution where one exists, or cut on G instead.
+- Sample: 11.5 % of stars have z_pm ≥ 5, and the median z_pm is 1.49 (≈ 1.18 expected for two unit-normal
+  components). So either the quoted errors are too small or DR3 and DR4 differ systematically (frame,
+  colour terms) by more than the errors. It does not touch the tail BH3 lives in (z ≈ 40), but a full run
+  should model it.
+- Quantiles of Δv_t (km/s) over the sample: median 0.31, 99 % 4.1, 99.9 % 7.3, 99.99 % 12.6.
+  Plot: `plots/explore_screen.png`.
+
+### What outranks BH3: mostly broken DR4 solutions (checked after the run, so exploratory twice over)
+
+The 39 sample stars above BH3 are in `results/explore_screen_tail.csv`. Looked at after the fact:
+
+- **30 of 39 have DR4 RUWE > 30** (BH3: 12.4), while DR3 RUWE is ~1.1 for most of them. Only 0.0057 % of the
+  sample has DR4 RUWE > 30. Their DR4 proper motions are often wildly off (e.g. −3.5 → −69 mas/yr). These look
+  like DR4 single-star solutions that failed, not orbital motion.
+- **`probable_match` is not unique:** 3 DR3 stars have two "probable" DR4 matches. In all three, one of the
+  pair is a high-RUWE DR4 source with a nonsense proper motion, so a DR3 source that DR4 split into two
+  components scores high on the wrong component. The frozen `pick_match` (nearest, |ΔG| ≤ 0.3) would choose
+  one; this screen did not.
+- **None of the 39 has a DR4 NSS solution** (orbit or acceleration). Control: the same query returns BH3's
+  DR4 AstroSpectroSB1 and BH1's DR4 Orbital solutions, so the lookup works. Note that BH3 *was* fitted in DR4
+  (AstroSpectroSB1, with RVs), so it tests the screen's sensitivity to a BH3-sized signal, not its ability
+  to find an unfitted one.
+- If the DR4 RUWE > 30 stars were dropped (a cut chosen after looking, so it does not count), 9 of the 39 stay
+  ahead of BH3, which scales to **~180 stars full-sky**.
+
+### Verdict
+
+The cheap screen sees a BH3-like signal clearly: it lands in the top few hundred of ~64 M stars, so a
+full-sky list is a short list, not a haystack. Its contaminants are DR4 solution failures and split sources,
+and both are easy to name. Before a full-sky run: parallax from NSS where available, one match per DR3
+star, and a stated cleaning rule for broken DR4 solutions (e.g. DR4 RUWE, or the DR4 pm error against the
+DR3 one). All of it is written down before that run, the way this file was.
