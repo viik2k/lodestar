@@ -101,3 +101,45 @@ full-sky list is a short list, not a haystack. Its contaminants are DR4 solution
 and both are easy to name. Before a full-sky run: parallax from NSS where available, one match per DR3
 star, and a stated cleaning rule for broken DR4 solutions (e.g. DR4 RUWE, or the DR4 pm error against the
 DR3 one). All of it is written down before that run, the way this file was.
+
+## Full-sky run: plan (written and committed 2026-12-21, before the run)
+
+Still exploratory: no FREEZE entry, and two of the changes below (the RUWE flag, the match rule) were chosen
+after looking at the sample's tail. Code: `src/gaia_dark/screen_full.py` (imports `screen.py`, `dr4.py`;
+changes nothing in either). Run: `uv run python -m gaia_dark.screen_full`.
+
+**Changes from the sample run, as the sample's verdict asked:**
+
+1. **Population** = A ∪ B, one row per DR3 star.
+   - A: DR3 `gaia_source` single-star ϖ/σ > 10, as before.
+   - B: DR3 stars with an astrometric NSS solution (`gaiadr3.nss_two_body_orbit` or
+     `gaiadr3.nss_acceleration_astro`) whose NSS ϖ/σ > 10. For these, **the NSS parallax replaces the
+     single-star one** (highest NSS ϖ/σ if a star has more than one). This brings Gaia BH2 into the population.
+   - Proper motions stay the single-star ones in both releases (DR3 `gaia_source`, DR4 `all_source_astrometry`),
+     so the score measures the same thing for every star.
+2. **One DR4 match per DR3 star:** for each pre-filtered DR3 star, fetch *all* its `gaiadr4.dr3_neighbourhood`
+   rows and apply the frozen `dr4.pick_match` (nearest, |ΔG| ≤ 0.3). The star is scored with that pair only.
+   If the picked DR4 source is not one that passed the pre-filter (or `pick_match` rejects it), the star is
+   out of the list. The count of stars lost this way is reported.
+3. **Broken DR4 solutions are flagged, not dropped:** `dr4_broken` = DR4 RUWE > 30 (BH3: 12.4). Two rankings
+   are reported: **raw** (everything) and **clean** (`dr4_broken` removed). The 30 comes from the sample's
+   tail, so the clean ranking is exploratory twice over.
+4. **Server-side pre-filter:** ESA returns only pairs with z_pm ≥ 5 and Δv_t > 10 km/s (BH3: 30.6, so this
+   cannot move anything above it). Chunks are 1/500 of the source_id range (≈ 16 s each, timed today), halved
+   on failure, cached in `data/explore_screen_full_chunks/`.
+
+**Known answers (pass lines written now):**
+
+- **Consistency with the sample:** the sample predicted ~780 stars above BH3 raw (95 %: 555–1,066) and ~180
+  clean (from 9 sample stars: 95 % ≈ 80–340). The full raw count lands in 555–1,066 → **consistent**. Outside
+  it → find out why (population change, match rule, sample luck) **before** reading the list.
+- **BH3 still on the list:** its own row must survive the match rule and score 30.6 km/s. If it does not,
+  the run is broken.
+- **BH2** (now in population B) gets a rank, no pass line: at P = 1277 d its orbit is about one DR3 window,
+  so the two windows may or may not average different arcs.
+- **The question the screen exists for:** of the clean stars that outrank BH3, how many have **no DR4
+  orbit or acceleration solution** (`gaiadr4.nss_two_body_orbit`, `nss_acceleration_astro`,
+  `bh_two_body_orbit`, `nss_multiple_orbits`)? Those are the "Gaia never fitted it" list, for follow-up only.
+
+Outputs: `results/explore_screen_full.csv` (every pre-filtered star after the match rule, with flags and both
+ranks), `results/explore_screen_full_bh.csv`, `plots/explore_screen_full.png`.
