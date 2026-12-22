@@ -4,6 +4,7 @@ Score and known-answer test written first, in EXPLORE_SCREEN.md (commit 720bffe)
 m1.py and changes nothing in them.
 Run: uv run python -m gaia_dark.screen
 """
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib
@@ -42,7 +43,14 @@ def score(d: pd.DataFrame) -> pd.DataFrame:
 
 def q_all(sql: str) -> pd.DataFrame:
     """Async query that refuses a result sitting on ESA's silent row cap; callers split the range."""
-    d = _q(sql, sync=False)
+    for wait in (30, 90, None):  # a struggling archive is not a too-big chunk: retry before callers split
+        try:
+            d = _q(sql, sync=False)
+            break
+        except Exception:  # noqa: BLE001
+            if wait is None:
+                raise
+            time.sleep(wait)
     if len(d) >= ROW_CAP:
         raise RuntimeError(f"row cap: {len(d)} rows")
     return d
