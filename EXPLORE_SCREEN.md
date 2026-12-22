@@ -52,6 +52,10 @@ Outputs: `results/explore_screen_sample_summary.csv` (score quantiles, tail coun
 
 ## Results (run 2026-12-20, code as committed with this section)
 
+> **Corrected 2026-12-22.** This sample was truncated by a silent row cap. BH3 is still a strong pass, but at the top
+> **0.0014 %**, with **~1,360** stars above it full-sky, not 0.0012 % and ~780. See § Corrected sample at the end. The
+> text below is kept as it was written.
+
 **Known-answer test: STRONG PASS.** Gaia BH3 scores Δv_t = 30.6 km/s (z_pm = 39.6, |ΔPM| ≈ 10.6 mas/yr at
 ϖ = 1.64 mas). In the sample, 39 of 3,209,792 stars score higher: top **0.0012 %**, against a strong-pass line
 of 0.1 %. Scaled to the whole population (~64 M stars), **~780 stars outrank BH3 (95 %: 555–1,066)**.
@@ -101,3 +105,86 @@ full-sky list is a short list, not a haystack. Its contaminants are DR4 solution
 and both are easy to name. Before a full-sky run: parallax from NSS where available, one match per DR3
 star, and a stated cleaning rule for broken DR4 solutions (e.g. DR4 RUWE, or the DR4 pm error against the
 DR3 one). All of it is written down before that run, the way this file was.
+
+## Full-sky run: plan (written and committed 2026-12-21, before the run)
+
+Still exploratory: no FREEZE entry, and two of the changes below (the RUWE flag, the match rule) were chosen
+after looking at the sample's tail. Code: `src/gaia_dark/screen_full.py` (imports `screen.py`, `dr4.py`;
+changes nothing in either). Run: `uv run python -m gaia_dark.screen_full`.
+
+**Changes from the sample run, as the sample's verdict asked:**
+
+1. **Population** = A ∪ B, one row per DR3 star.
+   - A: DR3 `gaia_source` single-star ϖ/σ > 10, as before.
+   - B: DR3 stars with an astrometric NSS solution (`gaiadr3.nss_two_body_orbit` or
+     `gaiadr3.nss_acceleration_astro`) whose NSS ϖ/σ > 10. For these, **the NSS parallax replaces the
+     single-star one** (highest NSS ϖ/σ if a star has more than one). This brings Gaia BH2 into the population.
+   - Proper motions stay the single-star ones in both releases (DR3 `gaia_source`, DR4 `all_source_astrometry`),
+     so the score measures the same thing for every star.
+2. **One DR4 match per DR3 star:** for each pre-filtered DR3 star, fetch *all* its `gaiadr4.dr3_neighbourhood`
+   rows and apply the frozen `dr4.pick_match` (nearest, |ΔG| ≤ 0.3). The star is scored with that pair only.
+   If the picked DR4 source is not one that passed the pre-filter (or `pick_match` rejects it), the star is
+   out of the list. The count of stars lost this way is reported.
+3. **Broken DR4 solutions are flagged, not dropped:** `dr4_broken` = DR4 RUWE > 30 (BH3: 12.4). Two rankings
+   are reported: **raw** (everything) and **clean** (`dr4_broken` removed). The 30 comes from the sample's
+   tail, so the clean ranking is exploratory twice over.
+4. **Server-side pre-filter:** ESA returns only pairs with z_pm ≥ 5 and Δv_t > 10 km/s (BH3: 30.6, so this
+   cannot move anything above it). Chunks are 1/500 of the source_id range (≈ 16 s each, timed today), halved
+   on failure, cached in `data/explore_screen_full_chunks/`.
+
+**Known answers (pass lines written now):**
+
+- **Consistency with the sample:** the sample predicted ~780 stars above BH3 raw (95 %: 555–1,066) and ~180
+  clean (from 9 sample stars: 95 % ≈ 80–340). The full raw count lands in 555–1,066 → **consistent**. Outside
+  it → find out why (population change, match rule, sample luck) **before** reading the list.
+- **BH3 still on the list:** its own row must survive the match rule and score 30.6 km/s. If it does not,
+  the run is broken.
+- **BH2** (now in population B) gets a rank, no pass line: at P = 1277 d its orbit is about one DR3 window,
+  so the two windows may or may not average different arcs.
+- **The question the screen exists for:** of the clean stars that outrank BH3, how many have **no DR4
+  orbit or acceleration solution** (`gaiadr4.nss_two_body_orbit`, `nss_acceleration_astro`,
+  `bh_two_body_orbit`, `nss_multiple_orbits`)? Those are the "Gaia never fitted it" list, for follow-up only.
+
+Outputs: `results/explore_screen_full.csv` (every pre-filtered star after the match rule, with flags and both
+ranks), `results/explore_screen_full_bh.csv`, `plots/explore_screen_full.png`.
+
+**Amendment, 2026-12-22, written after the sweep started but before any ranking was computed or read:** DR4 also
+publishes supplementary NSS tables (`nss_two_body_orbit_supp`, 37,603 rows; `nss_acceleration_astro_supp`, 6,888;
+`nss_multiple_orbits_supp`). A star listed there *was* fitted, so the "no DR4 solution" lookup now checks them too.
+
+**Correction, 2026-12-22: the 5 % sample above was truncated.** ESA cuts anonymous jobs off at 50,000 rows without
+an error, and 33 of the sample's 100 chunks sat exactly on it (all in dense fields). So the 2026-12-20 sample size,
+BH3's top fraction, "~780 full-sky" and "~180 clean" are too low or biased, and so is the consistency line (555–1,066)
+derived from them. The fetchers now refuse a capped result and split the range. The NSS id list for population B had
+the same fault. The rerun's numbers replace them below; the old ones stay above as the record.
+
+**Second amendment, 2026-12-22, before any full-sky ranking:** the simulator (`EXPLORE_SIM.md`) shows the "clean" cut
+is wrong for this job. Within ~0.6 kpc nearly every injected black hole that outranks BH3 has DR4 RUWE > 30, so that
+cut discards the real thing. It stays as a reported column. The ranking to read is a third one, **orbit-like**:
+
+- DR3 RUWE ≥ 1.4 (a real orbit already spoils DR3's fit: ≥ 99 % of injected systems above BH3 within 2 kpc, 94 % at
+  4 kpc), and
+- 0.3 ≤ N4 / |ΔPM| ≤ 0.9 yr, with N4 the DR4 `astrometric_excess_noise` (mas) and ΔPM in mas/yr. The orbit sets both,
+  so the ratio does not depend on distance; injected systems span 0.36–0.83 (1–99 %). BH3 itself: 6.58 / 10.6 = 0.62.
+
+Caveat: the sample's tail had been seen (39 stars, from the truncated run) when this was written. By eye about three
+of them would pass, with N4 estimated from RUWE.
+
+## Corrected sample (run 2026-12-22, `screen_fix.py`)
+
+Written before any full-sky ranking was computed. For each chunk still held at the cap, the rerun asks ESA for a
+`COUNT(*)` and for every star with z_pm ≥ 5 and Δv_t > 10 km/s, which is all BH3's rank needs.
+
+| | 2026-12-20 (truncated) | corrected |
+|---|---|---|
+| sample size | 3,209,792 | 4,723,467 |
+| sample stars above BH3 | 39 | 68 |
+| BH3's top fraction | 0.0012 % | **0.0014 %** (strong pass, line 0.1 %) |
+| full-sky estimate above BH3 (95 %) | ~780 (555–1,066) | **~1,360 (1,056–1,724)** |
+| of those, DR4 RUWE ≤ 30 | 9 → ~180 | 16 → ~320 |
+
+- The 28 chunks fixed here held 1,400,000 rows and really have 2,846,065. Control: every star the truncated chunks had
+  in the tail is in the new one, and all 39 old stars are among the 68 (`results/explore_screen_tail_fixed.csv`).
+- **The full-sky consistency line is now 1,056–1,724 raw**, replacing 555–1,066.
+- Not redone: BH1's rank, the z_pm-only rank and the Δv_t quantiles above. They need the whole distribution, not the
+  tail, so they still describe the truncated sample.

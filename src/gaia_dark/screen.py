@@ -4,6 +4,7 @@ Score and known-answer test written first, in EXPLORE_SCREEN.md (commit 720bffe)
 m1.py and changes nothing in them.
 Run: uv run python -m gaia_dark.screen
 """
+import time
 from concurrent.futures import ThreadPoolExecutor
 
 import matplotlib
@@ -19,6 +20,7 @@ SID_MAX = 6_917_528_997_577_384_320
 N_CHUNKS, FRAC = 100, 2000  # 100 chunks, each 1/2000 of the source_id range: a 5 % sample
 SCALE = FRAC / N_CHUNKS  # sample count -> full-population count
 Z_MIN, POE_MIN, K = 5.0, 10.0, 4.74047
+ROW_CAP = 50_000  # ESA cuts an anonymous job off here and says nothing (TAP capabilities, outputLimit; found 2026-12-22)
 
 QUERY = """
 SELECT d3.source_id, d3.phot_g_mean_mag AS g, d3.parallax AS plx, d3.parallax_over_error AS poe, d3.ruwe AS ruwe3,
@@ -39,13 +41,35 @@ def score(d: pd.DataFrame) -> pd.DataFrame:
     return d
 
 
+def q_all(sql: str) -> pd.DataFrame:
+    """Async query that refuses a result sitting on ESA's silent row cap; callers split the range."""
+    for wait in (30, 90, None):  # a struggling archive is not a too-big chunk: retry before callers split
+        try:
+            d = _q(sql, sync=False)
+            break
+        except Exception:  # noqa: BLE001
+            if wait is None:
+                raise
+            time.sleep(wait)
+    if len(d) >= ROW_CAP:
+        raise RuntimeError(f"row cap: {len(d)} rows")
+    return d
+
+
+def cached_ok(path) -> bool:
+    """A cached chunk is good unless it holds exactly ROW_CAP rows (written before the cap was known)."""
+    return path.exists() and sum(1 for _ in open(path)) - 1 != ROW_CAP
+
+
 def _chunk(lo: int, hi: int) -> pd.DataFrame:
     """One source_id range. ESA aborts anonymous jobs at 60 s: halve on failure (survival.py's pattern)."""
     path = DATA / "explore_screen_chunks" / f"{lo}_{hi}.csv"
-    if path.exists():
+    if cached_ok(path):
         return pd.read_csv(path)
     try:
-        d = _q(QUERY + f" AND d3.source_id BETWEEN {lo} AND {hi}", sync=False)
+        if path.exists():
+            raise RuntimeError("cached file is capped")
+        d = q_all(QUERY + f" AND d3.source_id BETWEEN {lo} AND {hi}")
     except Exception as e:  # noqa: BLE001
         if hi - lo < 10**13:
             raise
