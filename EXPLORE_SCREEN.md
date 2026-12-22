@@ -52,6 +52,10 @@ Outputs: `results/explore_screen_sample_summary.csv` (score quantiles, tail coun
 
 ## Results (run 2026-12-20, code as committed with this section)
 
+> **Corrected 2026-12-22.** This sample was truncated by a silent row cap. BH3 is still a strong pass, but at the top
+> **0.0014 %**, with **~1,360** stars above it full-sky, not 0.0012 % and ~780. See § Corrected sample at the end. The
+> text below is kept as it was written.
+
 **Known-answer test: STRONG PASS.** Gaia BH3 scores Δv_t = 30.6 km/s (z_pm = 39.6, |ΔPM| ≈ 10.6 mas/yr at
 ϖ = 1.64 mas). In the sample, 39 of 3,209,792 stars score higher: top **0.0012 %**, against a strong-pass line
 of 0.1 %. Scaled to the whole population (~64 M stars), **~780 stars outrank BH3 (95 %: 555–1,066)**.
@@ -165,3 +169,22 @@ cut discards the real thing. It stays as a reported column. The ranking to read 
 
 Caveat: the sample's tail had been seen (39 stars, from the truncated run) when this was written. By eye about three
 of them would pass, with N4 estimated from RUWE.
+
+## Corrected sample (run 2026-12-22, `screen_fix.py`)
+
+Written before any full-sky ranking was computed. For each chunk still held at the cap, the rerun asks ESA for a
+`COUNT(*)` and for every star with z_pm ≥ 5 and Δv_t > 10 km/s, which is all BH3's rank needs.
+
+| | 2026-12-20 (truncated) | corrected |
+|---|---|---|
+| sample size | 3,209,792 | 4,723,467 |
+| sample stars above BH3 | 39 | 68 |
+| BH3's top fraction | 0.0012 % | **0.0014 %** (strong pass, line 0.1 %) |
+| full-sky estimate above BH3 (95 %) | ~780 (555–1,066) | **~1,360 (1,056–1,724)** |
+| of those, DR4 RUWE ≤ 30 | 9 → ~180 | 16 → ~320 |
+
+- The 28 chunks fixed here held 1,400,000 rows and really have 2,846,065. Control: every star the truncated chunks had
+  in the tail is in the new one, and all 39 old stars are among the 68 (`results/explore_screen_tail_fixed.csv`).
+- **The full-sky consistency line is now 1,056–1,724 raw**, replacing 555–1,066.
+- Not redone: BH1's rank, the z_pm-only rank and the Δv_t quantiles above. They need the whole distribution, not the
+  tail, so they still describe the truncated sample.
