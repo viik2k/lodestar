@@ -134,6 +134,21 @@ def dr4_nss(ids) -> pd.DataFrame:
     return pd.Series({k: " ".join(v) for k, v in hit.items()}, name="dr4_nss")
 
 
+def excess_noise(ids) -> pd.Series:
+    """DR4 source id -> astrometric_excess_noise (mas)."""
+    ids = sorted(set(int(i) for i in ids))
+    r = pd.concat([_q("SELECT source_id, astrometric_excess_noise AS n4 FROM gaiadr4.all_source_astrometry WHERE "
+                      f"source_id IN ({','.join(map(str, ids[k:k + 500]))})", sync=False)
+                   for k in range(0, len(ids), 500)])
+    return r.set_index("source_id").n4
+
+
+def orbit_like(d: pd.DataFrame) -> pd.Series:
+    """EXPLORE_SCREEN.md, second amendment: DR3 already disturbed, and residual / PM change as an orbit makes it."""
+    ratio = d.n4 / np.hypot(d.pmra4 - d.pmra3, d.pmdec4 - d.pmdec3)
+    return (d.ruwe3 >= 1.4) & ratio.between(0.3, 0.9)
+
+
 def main() -> None:
     bset = nss_ids()
     a = _sweep("A", QA + _cut("d3.parallax"), N_CHUNKS)
@@ -150,6 +165,11 @@ def main() -> None:
     top = d[(d.score > s3)]
     nss = dr4_nss(top.dr4_id)
     d["dr4_nss"] = d.dr4_id.map(nss)
+    d["n4"] = d.dr4_id.map(excess_noise(pd.concat([top.dr4_id, d.dr4_id[d.source_id == BH3]])))  # down to BH3 only
+    d["orbit_like"] = orbit_like(d)
+    assert d.orbit_like[d.source_id == BH3].all(), "BH3 fails its own filter"
+    ol = d[d.orbit_like & (d.score > s3)]
+    print(f"orbit-like above BH3: {len(ol)}; with no DR4 NSS solution: {(ol.dr4_nss == '').sum()}")
     d.sort_values("score", ascending=False).to_csv(RESULTS / "explore_screen_full.csv", index=False)
 
     rows = []
@@ -164,8 +184,8 @@ def main() -> None:
     print(f"stars after match rule: {len(d)} (lost to pick_match: {lost}); dr4_broken: {d.dr4_broken.sum()}")
     print(out.drop(columns=["source_id"]).to_string())
     n_raw, ct = int((d.score > s3).sum()), top[~top.dr4_broken]
-    print(f"BH3 raw: {n_raw} above (sample said 555-1066: {'CONSISTENT' if 555 <= n_raw <= 1066 else 'INCONSISTENT'})")
-    print(f"BH3 clean: {len(ct)} above (sample said ~80-340); of these, no DR4 NSS solution: "
+    print(f"BH3 raw: {n_raw} above (compare the corrected sample, EXPLORE_SCREEN.md)")
+    print(f"BH3 clean: {len(ct)} above; of these, no DR4 NSS solution: "
           f"{(ct.dr4_nss == '').sum()}; raw above with none: {(top.dr4_nss == '').sum()}")
     plot(d, out)
 

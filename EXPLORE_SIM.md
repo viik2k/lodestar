@@ -57,3 +57,38 @@ be luck of phase. The simulator can say how often a BH3-like system scores as BH
   as bright as BH3 (G = 11.2) this overstates RUWE.
 - **Reading, fixed now:** if fewer than half of BH3 twins beat Δv_t 30.6, the BH3 rank flatters the screen and the
   sensitivity claim in EXPLORE_SCREEN.md needs that caveat.
+
+## Results: injection (run 2026-12-22)
+
+Quoted DR4 σ_pm check first: predicted / Gaia, mas/yr: BH1 0.051, 0.045 / 0.061, 0.054; BH2 0.050, 0.055 / 0.054,
+0.063; BH3 0.255, 0.227 / 0.290, 0.225. Good to about 20 %.
+
+- **BH3's rank flatters the screen.** Of 4,008 BH3 twins, **19 %** score above BH3's 30.6 km/s (17–19 % across seeds
+  and an across-scan limit of 0.30–0.40°). The median twin scores 14 km/s; 75 % clear the sweep's 10 km/s floor. That is
+  under the "half" line fixed above, so EXPLORE_SCREEN.md's sensitivity claim carries this caveat.
+- **Why: phase.** Twins beat BH3 only if periastron falls in about 2015–2018 (37 %, 75 %, 72 %, 19 % for 2015, 16, 17,
+  18; 0 % in every other year). BH3's own was 2018.2.
+- **What the screen can see** (share with Δv_t > 10 km/s, 0.6 kpc):
+
+| M2 (M☉) | 1,000 d | 1,626 | 2,643 | 4,296 | 6,983 | 11,352 | 18,455 | 30,000 |
+|---|---|---|---|---|---|---|---|---|
+| 0.6 (white dwarf) | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 1.4 | 0 | 0.18 | 0.20 | 0.04 | 0.01 | 0 | 0 | 0 |
+| 5 | 0.02 | 0.75 | 0.72 | 0.40 | 0.11 | 0.03 | 0.01 | 0.01 |
+| 10 | 0.20 | 0.87 | 0.87 | 0.58 | 0.19 | 0.08 | 0.04 | 0 |
+| 33 | 0.61 | 0.95 | 0.94 | 0.80 | 0.47 | 0.17 | 0.05 | 0.04 |
+
+  Against the higher bar of outranking BH3, 33 M☉ manages 10 % at 4,296 d, and nothing under 10 M☉ gets there. Full
+  table: `results/explore_sim_screen.csv`; plot: `plots/explore_sim_screen.png`.
+- **A RUWE > 30 cut throws away the real ones nearby:** at 0.6 kpc 95–100 % of the injected systems that outrank BH3
+  have DR4 RUWE > 30; at 2 kpc none do. (Assumes 0.15 mas per CCD. BH3, at G = 11.2, implies 0.53, so for the
+  brightest stars this overstates RUWE.)
+- **A better separator (found after the run):** residual rms / |ΔPM| is 0.36–0.83 yr (1–99 %) at every distance from
+  0.3 to 4 kpc, and DR3 RUWE is already ≥ 1.4 in ≥ 99 % within 2 kpc. Broken DR4 fits mostly have a quiet DR3.
+
+**For stage 3:** past ~7,000 d two mean proper motions say little even about a 33 M☉ companion. That gap is what the
+epoch-data screener has to fill, and "BH3-like" must mean random phase, not BH3's own.
+
+**Limits:** no transit gaps or rejected transits, no quoted-error scatter, no contaminants (resolved binaries,
+hierarchical triples, crowding), dark companions only, uniform eccentricities to 0.9.
+

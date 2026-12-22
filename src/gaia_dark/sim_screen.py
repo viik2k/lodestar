@@ -45,7 +45,8 @@ class Sky:
         d = pm[1] - pm[0]
         return pd.DataFrame(dict(dv_t=K * np.hypot(d[:, 0], d[:, 1]) / plx,
                                  z_pm=np.sqrt((d**2 / (var[0] + var[1])).sum(1)),
-                                 ruwe4=np.sqrt(1 + rms[1]**2 / SIG**2)))
+                                 rms3=rms[0], rms4=rms[1], dpm=np.hypot(d[:, 0], d[:, 1]),
+                                 ruwe3=np.sqrt(1 + rms[0]**2 / SIG**2), ruwe4=np.sqrt(1 + rms[1]**2 / SIG**2)))
 
 
 def draw(rng, n, P, e=None):
@@ -99,7 +100,7 @@ def main() -> None:
     for dist in DISTS:
         for col in ("rec_bh3", "rec_floor", "broken_of_rec"):
             print(f"\n{col}, d = {dist} kpc (rows M2, columns P in days)")
-            print(g[g.dist_kpc == dist].pivot(index="m2", columns=g.P.round(), values=col).round(2).to_string())
+            print(g[g.dist_kpc == dist].assign(P=g.P.round()).pivot(index="m2", columns="P", values=col).round(2).to_string())
 
     fig, ax = plt.subplots(figsize=(7.5, 4.5))
     n = g[g.dist_kpc == DISTS[0]]

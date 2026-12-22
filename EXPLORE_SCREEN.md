@@ -147,3 +147,21 @@ ranks), `results/explore_screen_full_bh.csv`, `plots/explore_screen_full.png`.
 **Amendment, 2026-12-22, written after the sweep started but before any ranking was computed or read:** DR4 also
 publishes supplementary NSS tables (`nss_two_body_orbit_supp`, 37,603 rows; `nss_acceleration_astro_supp`, 6,888;
 `nss_multiple_orbits_supp`). A star listed there *was* fitted, so the "no DR4 solution" lookup now checks them too.
+
+**Correction, 2026-12-22: the 5 % sample above was truncated.** ESA cuts anonymous jobs off at 50,000 rows without
+an error, and 33 of the sample's 100 chunks sat exactly on it (all in dense fields). So the 2026-12-20 sample size,
+BH3's top fraction, "~780 full-sky" and "~180 clean" are too low or biased, and so is the consistency line (555–1,066)
+derived from them. The fetchers now refuse a capped result and split the range. The NSS id list for population B had
+the same fault. The rerun's numbers replace them below; the old ones stay above as the record.
+
+**Second amendment, 2026-12-22, before any full-sky ranking:** the simulator (`EXPLORE_SIM.md`) shows the "clean" cut
+is wrong for this job. Within ~0.6 kpc nearly every injected black hole that outranks BH3 has DR4 RUWE > 30, so that
+cut discards the real thing. It stays as a reported column. The ranking to read is a third one, **orbit-like**:
+
+- DR3 RUWE ≥ 1.4 (a real orbit already spoils DR3's fit: ≥ 99 % of injected systems above BH3 within 2 kpc, 94 % at
+  4 kpc), and
+- 0.3 ≤ N4 / |ΔPM| ≤ 0.9 yr, with N4 the DR4 `astrometric_excess_noise` (mas) and ΔPM in mas/yr. The orbit sets both,
+  so the ratio does not depend on distance; injected systems span 0.36–0.83 (1–99 %). BH3 itself: 6.58 / 10.6 = 0.62.
+
+Caveat: the sample's tail had been seen (39 stars, from the truncated run) when this was written. By eye about three
+of them would pass, with N4 estimated from RUWE.
