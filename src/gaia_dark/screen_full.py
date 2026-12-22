@@ -13,7 +13,7 @@ import pandas as pd
 
 from gaia_dark.dr4 import BH3, NAMES, _q, pick_match
 from gaia_dark.m1 import BH1, BH2, DATA, PLOTS, RESULTS
-from gaia_dark.screen import SID_MAX, Z_MIN, score
+from gaia_dark.screen import SID_MAX, Z_MIN, cached_ok, q_all, score
 
 N_CHUNKS, DV_MIN, RUWE_BROKEN = 500, 10.0, 30.0
 CACHE = DATA / "explore_screen_full_chunks"
@@ -45,10 +45,10 @@ QB = ("SELECT " + COLS.format(plx="n.parallax", poe="n.parallax/n.parallax_error
 def _cached(name: str, sql: str, lo: int, hi: int) -> pd.DataFrame:
     """One source_id range. ESA aborts anonymous jobs at 60 s: halve on failure (screen.py's pattern)."""
     path = CACHE / f"{name}_{lo}_{hi}.csv"
-    if path.exists():
+    if cached_ok(path):
         return pd.read_csv(path)
     try:
-        d = _q(sql + f" AND d3.source_id BETWEEN {lo} AND {hi}", sync=False)
+        d = q_all(sql + f" AND d3.source_id BETWEEN {lo} AND {hi}")
     except Exception as e:  # noqa: BLE001
         if hi - lo < 10**13:
             raise
@@ -76,11 +76,9 @@ def _sweep(name: str, sql: str, n: int) -> pd.DataFrame:
 
 def nss_ids() -> set:
     """Every DR3 star in population B (astrometric NSS solution with NSS parallax/error > 10)."""
-    path = DATA / "explore_screen_full_nss_ids.csv"
-    if not path.exists():
-        pd.concat([_q(f"SELECT source_id FROM {t} WHERE parallax/parallax_error > 10", sync=False) for t in NSS]
-                  ).drop_duplicates().to_csv(path, index=False)
-    return set(pd.read_csv(path).source_id)
+    ids = [_sweep(f"ids{i}", f"SELECT d3.source_id FROM {t} AS d3 WHERE d3.parallax/d3.parallax_error > 10", 20)
+           for i, t in enumerate(NSS)]
+    return set(pd.concat(ids).source_id)
 
 
 def neighbours(ids) -> pd.DataFrame:
