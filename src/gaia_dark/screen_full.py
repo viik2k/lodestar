@@ -18,7 +18,8 @@ from gaia_dark.screen import SID_MAX, Z_MIN, score
 N_CHUNKS, DV_MIN, RUWE_BROKEN = 500, 10.0, 30.0
 CACHE = DATA / "explore_screen_full_chunks"
 NSS = ("gaiadr3.nss_two_body_orbit", "gaiadr3.nss_acceleration_astro")
-NSS4 = ("nss_two_body_orbit", "nss_acceleration_astro", "bh_two_body_orbit", "nss_multiple_orbits")
+NSS4 = ("nss_two_body_orbit", "nss_acceleration_astro", "bh_two_body_orbit", "nss_multiple_orbits",
+        "nss_two_body_orbit_supp", "nss_acceleration_astro_supp", "nss_multiple_orbits_supp")
 
 COLS = """d3.source_id, nb.source_id AS dr4_id, d3.phot_g_mean_mag AS g, {plx} AS plx, {poe} AS poe, d3.ruwe AS ruwe3,
  d3.pmra AS pmra3, d3.pmra_error AS pmra_e3, d3.pmdec AS pmdec3, d3.pmdec_error AS pmdec_e3,

@@ -143,3 +143,7 @@ changes nothing in either). Run: `uv run python -m gaia_dark.screen_full`.
 
 Outputs: `results/explore_screen_full.csv` (every pre-filtered star after the match rule, with flags and both
 ranks), `results/explore_screen_full_bh.csv`, `plots/explore_screen_full.png`.
+
+**Amendment, 2026-12-22, written after the sweep started but before any ranking was computed or read:** DR4 also
+publishes supplementary NSS tables (`nss_two_body_orbit_supp`, 37,603 rows; `nss_acceleration_astro_supp`, 6,888;
+`nss_multiple_orbits_supp`). A star listed there *was* fitted, so the "no DR4 solution" lookup now checks them too.
