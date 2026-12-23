@@ -35,3 +35,37 @@ real disturbed, random and quiet), threshold at the same 1 %. It has to beat the
 
 Known limits going in: real disturbed stars are assumed not to be black holes; the hosts are quiet stars, so an injected system never
 carries a second problem (crowding, an inner binary); Gaia's own rejection of large residuals is not modelled.
+
+## Results: iteration 1 (run 2026-12-23): PASS on the line set above, with doubts
+
+331 stars with epoch data at the cut-off for this run (`results/explore_screener_iter1_ids.txt`); 4,000 injections. Gaia's quoted epoch
+errors are good: quiet stars need a floor of 0.000–0.027 mas per transit. Chosen on the train half: `chi12` < 1.5, `f_lo` > 0.274 M☉.
+
+| test half | rule | ML | n |
+|---|---|---|---|
+| **BH3 twins, random phase, at 1.69 mas** | **84 %** | **98 %** | 313 |
+| BH3 twins at the host's own parallax | 77 % | 97 % | 326 |
+| injected M2 ≥ 5 M☉, P 5,477–9,655 d | 16–58 % | 69–88 % | |
+| injected M2 ≥ 5 M☉, P 17,019–30,000 d | 3–8 % | 24–45 % | |
+| real disturbed stars flagged | 1.4 % (1) | 1.4 % (1) | 69 |
+| real quiet stars flagged | 0 | 1.1 % (1) | 94 |
+
+The cheap proper-motion screen put 19 % of BH3 twins above BH3's own score. (A different bar, so a guide only.)
+
+**Doubts, and what would settle them.** 1 of 69 is a weak limit (95 %: up to 7.8 %). The ML flagged a quiet star with no signal
+(`sig` = 37), so it may be reading the host rather than the orbit: every injection sits in a quiet star, every contaminant does not. And the
+disturbed set was chosen with Δv_t < 10 km/s, which leaves out the big movers the screener would really be pointed at.
+
+## Attack on iteration 1: plan (written and committed before any of these stars was scored or fetched)
+
+Nothing is retuned: the thresholds and trees above are applied as they are. Code: `screener_attack.py`.
+
+1. **Fresh stars:** calibration stars that arrived after the iteration-1 cut-off. Test half + fresh disturbed stars together: is the flag rate
+   still ≤ 2 %? Reported with a Wilson 95 % interval.
+2. **The real target population:** the 68 stars above BH3 in the 5 % sample (`results/explore_screen_tail_fixed.csv`). **This changes a rule above:**
+   those 68 are read now, as a development field, and are out of the judged DR4 run for good. The other 95 % of the sky stays unread. Line:
+   ≤ 10 % flagged = a full-sky list short enough to follow up (~136 of ~1,360); more = the screener does not do its job there.
+3. **BHs in messy stars:** BH3 twins (at BH3's parallax) and M2 ≥ 5 injections put into the *disturbed* test and fresh stars. If the ML's recovery falls
+   by more than half against quiet hosts, its 98 % is a property of the hosts, not of the method.
+4. **Ablation:** the ML retrained without `chi5`, `chi12`, `n`, `g`, `plx_used` (everything that can identify the host).
+5. **Known answers:** Gaia BH1, BH2, BH3 themselves through both.

@@ -18,7 +18,7 @@ from gaia_dark.screener import features
 from gaia_dark.sim import design, orbit
 
 M1, MASSES, N_MIN = 0.8, (0.6, 1.4, 3, 5, 10, 20, 33), 25
-OUT = RESULTS / "explore_screener_scores.csv"
+OUT = RESULTS / "explore_screener_scores.csv.gz"
 
 
 def is_train(sid) -> bool:
@@ -117,23 +117,28 @@ def rule(d, C, F):
 FEATS = ["n", "chi5", "chi12", "sig", "f_lo", "f_hi", "P_best", "P_lo", "P_hi", "e_best", "a0_best", "g", "plx_used"]
 
 
-def judge() -> None:
+def train(d: pd.DataFrame, feats=FEATS):
+    """Everything chosen on the train half: (C, F), the fitted trees and their cut."""
     from sklearn.ensemble import HistGradientBoostingClassifier
-    d = pd.read_csv(OUT)
-    tr, te = d[d.train], d[~d.train].copy()
-    C, F = pick_rule(tr)
-    te["rule"] = rule(te, C, F)
-    # twins stay out of training: they are what the test asks about
-    t = tr[~tr.kind.str.startswith("twin")]
+    tr = d[d.train]
+    t = tr[~tr.kind.str.startswith("twin")]  # twins stay out of training: they are what the test asks about
     y = (t.kind == "inject") & (t.m2 >= 5)
     w = np.where(t.kind == "inject", 1.0, (t.kind == "inject").sum() / (t.kind != "inject").sum())
     m = HistGradientBoostingClassifier(random_state=0, max_iter=200, learning_rate=.05, max_leaf_nodes=8, min_samples_leaf=20)
     # out-of-fold scores (by star) on the train disturbed stars set the threshold
     fold, oof = np.array([zlib.crc32(b"f" + str(s).encode()) % 5 for s in t.source_id]), np.zeros(len(t))
     for k in range(5):
-        oof[fold == k] = m.fit(t[FEATS][fold != k], y[fold != k], sample_weight=w[fold != k]).predict_proba(t[FEATS][fold == k])[:, 1]
+        oof[fold == k] = m.fit(t[feats][fold != k], y[fold != k], sample_weight=w[fold != k]).predict_proba(t[feats][fold == k])[:, 1]
     cut = np.quantile(oof[(t.kind == "disturbed").values], .99)
-    te["ml"] = m.fit(t[FEATS], y, sample_weight=w).predict_proba(te[FEATS])[:, 1] > cut
+    return pick_rule(tr), m.fit(t[feats], y, sample_weight=w), cut
+
+
+def judge() -> None:
+    d = pd.read_csv(OUT)
+    (C, F), m, cut = train(d)
+    te = d[~d.train].copy()
+    te["rule"] = rule(te, C, F)
+    te["ml"] = m.predict_proba(te[FEATS])[:, 1] > cut
     print(f"rule: chi12 < {C:g}, f_lo > {F:.3g} Msun; ML cut {cut:.3f}\n\nTEST half, share flagged:")
     s = te.groupby("kind")[["rule", "ml"]].agg(["mean", "sum"])
     s["n"], s["stars"] = te.groupby("kind").size(), te.groupby("kind").source_id.nunique()
@@ -147,7 +152,6 @@ def judge() -> None:
     print(i[i.m2 >= 5].groupby("gbin")[["rule", "ml"]].mean().round(2).to_string())
     print("\nreal test stars flagged by either:\n", te[te.kind.isin(["disturbed", "random", "quiet"]) & (te.rule | te.ml)][
         ["source_id", "kind", "g", "plx", "ruwe3", "ruwe4", "n", "chi5", "chi12", "sig", "f_lo", "P_best", "e_best", "a0_best"]].to_string())
-    te.to_csv(RESULTS / "explore_screener_test.csv", index=False, float_format="%.6g")
 
 
 if __name__ == "__main__":
