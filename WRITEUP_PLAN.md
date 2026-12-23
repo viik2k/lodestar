@@ -5,6 +5,10 @@ needs Finn's go-ahead (AGENTS.md). That covers a note, an arXiv post, or an emai
 
 ## 1. Do we have a new candidate? No strong one.
 
+> **Update, 2026-12-23.** Two of the 56 below, 5880159842877908352 and 4266094571682171136, are now published as
+> black-hole candidates (arXiv:2612.23196, arXiv:2612.21534). We dropped both on the first screen, which only says a
+> stellar companion can't be excluded. The table below is kept as it was run.
+
 `src/gaia_dark/dr4_new.py` pools every system Lodestar flagged in DR4 and drops those on DPAC's list at
 any grade (`gaiadr4.bh_two_body_orbit`, arXiv:2612.04279). Output: `results/explore_dr4_new_candidates.csv`.
 It is exploratory: the pools and the screens were chosen after seeing DR4. The pools are:
@@ -83,7 +87,8 @@ release-night run stopped on an I/O error; after the logged fix it completed on 
   DR4's longer baseline makes it too strict.
 - Dropping the sub-cut after the fact recovers 8 of the 9. The ninth, BH17, also fails the e_ecc sub-cut,
   whose limit is ≤ 0 for P < 22 d.
-- Of the systems Lodestar flagged that DPAC does not list, none survives as a black-hole candidate.
+- Of the 56 systems Lodestar flagged that DPAC does not list, none survived our checks. Two of them have since been
+  published by others as black-hole candidates (`EXPLORE_DR4.md`, "Checked against the later DR4 papers").
 
 **Why it is worth a note.** Black-hole candidate lists are usually built after looking at the data. Here
 the method was committed before the data, and an independent team's list scored it. The repo was
@@ -93,7 +98,7 @@ line. The freeze commit b71cfb5 was only on Forgejo until 2026-12-05. Anyone can
 without logging in: `curl https://api.github.com/repos/viik2k/lodestar/activity?direction=asc` lists
 master's creation at 354c3a4, and the frozen files at that commit hash to the FREEZE values. Draft: `NOTE_DRAFT.md`. The
 note can report what a small, open pipeline got right (precision), what it missed and why (recall), and
-that it found nothing new, which is itself useful.
+that its screens dropped two systems others then published, which is itself useful.
 
 **Must disclose:**
 
@@ -122,7 +127,7 @@ that it found nothing new, which is itself useful.
 2. Method: M2 v2.2 triage, Arm A and Arm B, the freeze and its hashes, the deviation.
 3. Result: one table. Arm A verdicts, and Arm B's 25 rows against DPAC's grades.
 4. Misses: the parallax sub-cut, and the exploratory relaxed re-run.
-5. Nothing new: the 56 systems and their screens, with 460498563758448512 as the worked impostor case.
+5. The 56 systems not on DPAC's list and their screens, including the two others published, with 460498563758448512 as the worked impostor case.
 6. Data: repo URL, commit hashes, results files.
 
 **The one figure or table.** Arm B's input as companion mass floor against period. Mark DPAC's
@@ -147,7 +152,8 @@ solid, candidate and refuted systems, Arm B's 25, and the 9 parallax-cut misses.
 
 ## What this means
 
-Nothing Lodestar flagged that the Gaia team missed holds up as a black hole. The one interesting
+Nothing Lodestar flagged that the Gaia team missed survived our own checks, but two of those stars have since been
+published by others as candidates, so our checks were too quick to say no. The one interesting
 survivor, a giant on a 98-day orbit, looks more like it has a bright, hot companion star. The story
 worth telling is that a method locked before the data came out picked 25 systems, and the Gaia team's
 own list agrees with 22 of them and rejects none. That would make a short note, if you want one.

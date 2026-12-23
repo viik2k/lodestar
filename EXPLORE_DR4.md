@@ -11,6 +11,9 @@ So are the sweep's 6081751760764752640 and BH3. Four calls made here before the 
 wrong, and each is corrected in place: rows 12, 17 and 41 were not impostors, and 6081751760764752640
 was not spurious.
 
+**Update, 2026-12-23: two systems this file's sweep found, and the later screens dropped, have been published by
+others as black-hole candidates.** See "Checked against the later DR4 papers".
+
 Code: `src/gaia_dark/dr4_explore.py` imports the frozen `dr4.py` and changes nothing in it. Outputs:
 `results/explore_dr4_tierB.csv` (Arm B's Tier B rows plus every diagnostic) and
 `results/explore_dr4_sb1_sweep.csv` (beyond Arm B). Query caches go to `data/explore_*`.
@@ -102,7 +105,8 @@ frozen method, it does not change it.
   Be star 5546523656584044032.
 - **Everything Lodestar flagged, against DPAC's list:** `src/gaia_dark/dr4_new.py` covers Arm B, Arm B
   without the parallax sub-cut, and the sweep, and writes `results/explore_dr4_new_candidates.csv`.
-  56 systems are on no DPAC grade, and none survives as a black-hole candidate. `WRITEUP_PLAN.md` §1
+  56 systems are on no DPAC grade, and none survived our checks on 5 December. That was not the last word on
+  two of them ("Checked against the later DR4 papers"). `WRITEUP_PLAN.md` §1
   has the screens.
 
 ## Leads
@@ -253,6 +257,29 @@ for IDs and coordinates; no ADS token). Read as data. Exploratory.
 
 So of Arm B's three unlisted giants, one is a known Cepheid binary with a small mass function and one
 is on DPAC's own follow-up list.
+
+## Checked against the later DR4 papers (2026-12-23)
+
+Every Gaia id in the text of eight December 2026 papers was matched against every id in `results/`:
+arXiv:2612.02630, 2612.09953, 2612.10109, 2612.21534, 2612.23196, 2612.29369, 2612.30798 and 2612.33435. An id that
+a paper gives only in an online table would be missed. Two of our 56 dropped systems are published as black-hole
+candidates:
+
+| Gaia DR4 id | our sweep row (5 December) | why we dropped it | published |
+|---|---|---|---|
+| 5880159842877908352 | P 63.30 d, K 78.9 ± 2.6 km/s, f_K 3.22 M☉ | could hide a stellar companion | arXiv:2612.23196 (14 December): P 63.317 d, f 2.97 (2.57–3.40) M☉, companion 4.62 (+0.63/−0.56) M☉ |
+| 4266094571682171136 | P 82.81 d, K 73.7 ± 0.8 km/s, f_K 3.43 M☉ | could hide a stellar companion | arXiv:2612.21534: rank 1, grade A; P 82.813 d, companion 10.67 (+0.60/−0.54) M☉ for a 5.81 M☉ star |
+
+- **What this does not show.** We did not discover either. DR4 already lists both as SB1 orbits, our sweep listed them
+  among 60 rows, and we made no claim for them. Neither is confirmed: the first paper says a pair of rapidly
+  rotating stars with the same total mass is still viable.
+- **What it does show.** The luminosity screen says "can't tell", and this file read it as "no". Both papers went on
+  to fit the epoch astrometry, which we did not do for these stars.
+- **Three more of our ids appear in these papers,** none as a strong black-hole case. 5350828522636862976 (sweep) is one
+  OpenOrbit (2612.30798) sets aside as probably a luminous giant. 4156611968305726592 (sweep) is in the second tier
+  of 2612.10109. 2909342818326298112 (M2's DR3 triage, failed B1) is a white dwarf with a 1.44 ± 0.03 M☉
+  companion in OpenOrbit, a neutron-star candidate, so a 3 M☉ floor was right to drop it.
+- **Next:** fit the epoch astrometry of all 56, with these two as the known answers.
 
 ## Caveats that apply throughout
 
