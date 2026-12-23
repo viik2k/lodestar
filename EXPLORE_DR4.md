@@ -279,7 +279,8 @@ candidates:
   OpenOrbit (2612.30798) sets aside as probably a luminous giant. 4156611968305726592 (sweep) is in the second tier
   of 2612.10109. 2909342818326298112 (M2's DR3 triage, failed B1) is a white dwarf with a 1.44 ± 0.03 M☉
   companion in OpenOrbit, a neutron-star candidate, so a 3 M☉ floor was right to drop it.
-- **Next:** fit the epoch astrometry of all 56, with these two as the known answers.
+- **Done the same day:** `EXPLORE_DROPPED.md` fits the raw transits of all 56. None is shown to be dark, 21 have a luminous companion, and
+  35 (these two among them) stay open.
 
 ## Caveats that apply throughout
 

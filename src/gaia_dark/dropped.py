@@ -1,9 +1,10 @@
 """EXPLORATORY: is the companion dark in the 56 systems dropped on 5 December? Plan and verdict rules: EXPLORE_DROPPED.md.
 
-Run: uv run --with scipy python -m gaia_dark.dropped controls | fetch | sim | fit
+Run: uv run --with scipy python -m gaia_dark.dropped controls | fetch | sim | fit | loose | table
 """
 import sys
 from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
+from types import SimpleNamespace
 
 import numpy as np
 import pandas as pd
@@ -215,13 +216,16 @@ def analyse(st, o, lum=True) -> dict:
         for k, v in r.items():
             out.setdefault(k, []).append(v)
     agg = dict(S_D=min, D_F=min, one_D=min, pair_D=min, R_lo=min, R_hi=max)
-    return {k: agg[k](v) if k in agg else v[1] for k, v in out.items()}
+    # a0_zp0, plx_zp0: without the zero point, for comparison with papers that apply none
+    return {k: agg[k](v) if k in agg else v[1] for k, v in out.items()} | dict(
+        a0_zp0=out["a0"][0], plx_zp0=out["plx"][0], R_zp0=out["R"][0])
 
 
 def verdict(r) -> str:
     """The rules of EXPLORE_DROPPED.md, astrometry only."""
     if r["D_F"] > D9:
-        return "luminous favoured" if r["R"] < 1 else "can't tell (orbit too big for the RVs)"
+        # R < 1 under both zero points: one star flips from 0.87 to 1.23 between them, which is no verdict
+        return "luminous favoured" if max(r["R"], r["R_zp0"]) < 1 else "can't tell (R depends on the zero point)"
     if r["S_D"] > 25 and r["one_D"] > D9:
         return "dark favoured" if r["pair_D"] > D9 else "can't tell (one star out, a pair not)"
     return "can't tell"
@@ -229,7 +233,8 @@ def verdict(r) -> str:
 
 def stars() -> pd.DataFrame:
     """Orbit elements and photometry: the 56 plus the controls (EXPLORE_DROPPED.md), one RV orbit a star."""
-    C = ("n.source_id, n.solution_type, n.period, n.period_error, n.eccentricity, n.arg_periastron, n.t_periastron, "
+    C = ("n.source_id, n.solution_type, n.period, n.period_error, n.eccentricity, n.eccentricity_error, n.arg_periastron, "
+         "n.arg_periastron_error, n.t_periastron, n.t_periastron_error, n.center_of_mass_velocity AS gamma, "
          "n.semi_amplitude_primary AS k1, n.semi_amplitude_primary_error AS e_k1, n.semi_amplitude_secondary AS k2, n.significance, "
          "g.phot_g_mean_mag AS g, g.bp_rp, g.parallax, g.ag, g.ruwe, g.ra, g.dec FROM gaiadr4.nss_two_body_orbit AS n "
          "JOIN gaiadr4.gaia_source AS g ON g.source_id = n.source_id WHERE n.semi_amplitude_primary > 0 AND ")
@@ -292,6 +297,127 @@ def _sim(o):
     return rows
 
 
+def _loose(o):
+    """Added after the verdicts were seen; it can only weaken them. Let the RV orbit's P, e, omega and T move too, each held
+    by its published error (as if uncorrelated, which is looser than the truth), and ask again if a dark companion fits."""
+    tr = load(o.source_id)
+    st, s, _ = clip(tr, o)
+    tr, err = st.tr, st.err
+    sig = np.array([o.period_error, o.eccentricity_error, o.arg_periastron_error, o.t_periastron_error])
+    p0 = np.array([o.period, o.eccentricity, o.arg_periastron, o.t_periastron])
+    out = {}
+    for m, fR, x in (("D", lambda ci, x: 1 + x, np.linspace(-st.dR, st.dR, 5)), ("F", lambda ci, x: x, np.linspace(0, 3, 31))):
+        def f(z, zp):
+            P, e, w, T = p0 + z * sig
+            if not 0 <= e < .97 or P <= 0:
+                return 1e9
+            q = SimpleNamespace(**{**vars(o), "period": P, "eccentricity": e, "arg_periastron": w, "t_periastron": T})
+            return Star(tr, q, err).best(fR, x, zp)["chi2"] + (z**2).sum()
+        out[m] = [minimize(f, np.zeros(4), (zp,), method="Nelder-Mead",
+                           options=dict(initial_simplex=np.vstack([np.zeros(4), 1.5 * np.eye(4)]), maxfev=160, fatol=.05, xatol=.02)).fun
+                  for zp in ZP]
+    return dict(source_id=o.source_id, P=o.period, D_F_loose=min(d - f for d, f in zip(out["D"], out["F"])))
+
+
+# Evidence from outside the fits (looked up 2026-12-23; VizieR's CfA mirror, papers' own tables)
+NOTES = {
+    460498563758448512: "LAMOST (13 nights) gives half of Gaia's K; arXiv:2612.09075 calls it eclipsing",
+    4156611968305726592: "arXiv:2612.10109 (second tier) fits a0 0.132 +- 0.012 mas, half the dark prediction, without using K",
+    3401898906303342848: "one LAMOST spectrum is 171 km/s from Gaia's orbit; in DPAC's compact-companion search 2612.27483",
+    5880159842877908352: "published candidate, arXiv:2612.23196, whose author keeps a stellar pair open",
+    4266094571682171136: "published candidate, arXiv:2612.21534 rank 1",
+    5350828522636862976: "arXiv:2612.30798 sets it aside as a probable luminous giant",
+    5609675068989104384: "on DPAC's follow-up list, 2612.04279 Table D.1",
+    5546523656584044032: "Be star: disc emission can fake the velocities",
+    3132603018036157696: "one LAMOST spectrum is 68 km/s from Gaia's orbit (12 Gaia velocities)",
+    448509553389134848: "one LAMOST night agrees with Gaia's orbit to 1 km/s",
+    2199766353613691392: "one LAMOST night agrees with Gaia's orbit to 2 km/s",
+    2058010275115738880: "VSX: eclipsing at P (survey class)", 2031113506311851904: "VSX: eclipsing at P (survey class)",
+    2929565719083290240: "VSX: eclipsing at P (survey class)", 5876480048024088064: "VSX: eclipsing at P (survey class)",
+    6053572304234395648: "VSX: eclipsing at P (survey class)",
+}
+
+
+def table() -> None:
+    """The 56 with a final verdict and its reason -> results/explore_dropped.csv and plots/explore_dropped.png."""
+    d = pd.read_csv(RESULTS / "explore_dropped_fits.csv").query("kind == 'dropped'")
+    loose = pd.read_csv(RESULTS / "explore_dropped_loose.csv").set_index("source_id").D_F_loose
+    ecl = pd.read_csv(RESULTS / "explore_dr4_sb1_sweep.csv").drop_duplicates("source_id").set_index("source_id").ecl_p
+    rows = []
+    for o in d.itertuples(index=False):
+        v, sees = o.verdict, o.S_D > 25
+        if v == "luminous favoured" and loose.get(o.source_id, 99) <= D9:
+            v, why = "can't tell", "dark is rejected only if the RV orbit is taken as exact"
+        elif v == "luminous favoured" and min(o.one_D, o.pair_D) > D9:
+            v, why = "can't tell", "neither a dark companion nor a star fits: suspect the RV orbit"
+        elif v == "luminous favoured":
+            why = "the light moves less than the star does" if sees else "a dark companion's wobble should show and does not"
+        elif v == "can't tell (R depends on the zero point)":
+            v, why = "can't tell", "no R fits under both parallax zero points"
+        elif v == "dark favoured":
+            why = "dark fits, one star or a pair does not"
+        else:
+            why = "wobble seen, dark and luminous both fit" if sees else "expected wobble too small for these transits"
+        p = ecl.get(o.source_id, np.nan)
+        if abs(p / o.P - 1) < .01:
+            v, why = "luminous favoured", "DR4 lists it as eclipsing at the orbital period" + (f"; also {why}" if v == "luminous favoured" else "")
+        rows.append(dict(label="EXPLORATORY", source_id=o.source_id, verdict=v, reason=why, period_d=o.P, K1=o.K1, f_K=o.f_K, G=o.G, n_transits=o.n,
+                         R=o.R, R_lo=o.R_lo, R_hi=o.R_hi, R_zp0=o.R_zp0, a0_mas=o.a0_F, a0_dark_mas=o.a0, parallax_mas=o.plx,
+                         dchi2_no_orbit=o.S_D, dchi2_dark=o.D_F, dchi2_one_star=o.one_D, dchi2_pair=o.pair_D, note=NOTES.get(o.source_id, "")))
+    ceph = 5258280842214814336
+    rows.append(dict(label="EXPLORATORY", source_id=ceph, verdict="can't tell", reason="not tested: DR4 has no RV orbit",
+                     note="Cepheid binary; VELOCE II (2024A&A...690A.284S) finds f(M) 0.47 Msun at another period, no black hole needed"))
+    t = pd.DataFrame(rows)
+    assert len(t) == 56 and t.source_id.is_unique and set(t.source_id) == set(pd.read_csv(RESULTS / "explore_dr4_new_candidates.csv").source_id)
+    order = {"dark favoured": 0, "can't tell": 1, "luminous favoured": 2}
+    t["_s"] = (t.dchi2_no_orbit > 25) & (t.verdict != "luminous favoured")
+    t = t.sort_values(["verdict", "_s", "R_lo"], key=lambda c: c.map(order) if c.name == "verdict" else -c.astype(float)).drop(columns="_s")
+    t.round(4).to_csv(RESULTS / "explore_dropped.csv", index=False)
+    print(t.groupby(["verdict", "reason"]).size().to_string())
+    figure(t)
+
+
+def figure(t) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    f = pd.read_csv(RESULTS / "explore_dropped_fits.csv")
+    ink, soft = "#191919", "#666666"
+    groups = [("Known black holes (control)", f[f.kind == "solid"], "#257de0", "s"),
+              ("The 56: wobble seen, or its absence is telling", None, None, "o"),
+              ("Pairs of equal stars (control)", f[f.kind == "twin"], "#257de0", "s")]
+    t = t[(t.dchi2_no_orbit > 25) | (t.dchi2_dark > D9)]
+    fig, ax = plt.subplots(figsize=(8.5, 10), facecolor="#ffffff")
+    ax.set_facecolor("#ffffff")
+    y, ticks, seen = 0, [], set()
+    for name, g, col, mk in groups:
+        ax.text(0.0, y + .1, name, fontsize=9, weight="bold", color=ink, va="center")
+        y -= 1
+        g = (t if g is None else g).sort_values("R", ascending=False)
+        for o in g.itertuples():
+            lum = getattr(o, "verdict", "") == "luminous favoured"
+            c, lab = (col, "control") if col else (("#f47230", "companion shines") if lum else ("#8a8984", "can't tell"))
+            ax.plot([o.R_lo, min(o.R_hi, 2.02)], [y, y], color=c, lw=2, solid_capstyle="round")
+            ax.plot(o.R, y, mk, color=c, ms=7, mec="#ffffff", mew=1, label=lab if lab not in seen else None)
+            seen.add(lab)
+            ticks.append((y, str(o.source_id)))
+            y -= 1
+        y -= .6
+    ax.axvline(1, color=ink, lw=1)
+    ax.text(1.01, 1.0, "dark companion", fontsize=8.5, color=ink)
+    ax.set(xlim=(-.02, 2), ylim=(y + .5, 1.6), xlabel="R = observed wobble / wobble if the companion is dark   (2σ range; ranges past 2 are cut)")
+    ax.set_yticks([a for a, _ in ticks], [b for _, b in ticks], fontsize=7, color=soft)
+    ax.grid(axis="x", color="#e1e0d9", lw=.7)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0, colors=soft)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.legend(loc="lower right", fontsize=8.5, frameon=False, labelcolor=soft)
+    ax.set_title("Does the light move as far as the star does?", loc="left", fontsize=12, color=ink)
+    fig.tight_layout()
+    fig.savefig(RESULTS.parent / "plots" / "explore_dropped.png", dpi=130)
+
+
 def main() -> None:
     cmd = sys.argv[1]
     if cmd == "controls":
@@ -299,13 +425,15 @@ def main() -> None:
         d.to_csv(STARS, index=False)
         print(d.kind.value_counts().to_string())
         return
+    if cmd == "table":
+        return table()
     d = pd.read_csv(STARS)
     if cmd == "fetch":
         fetch(d.source_id)
         print("have", sum(have(i) for i in d.source_id), "of", len(d))
         return
     d = d[[have(i) for i in d.source_id]]
-    rows = list(d.itertuples(index=False))
+    rows = [SimpleNamespace(**r) for r in d.to_dict("records")]
     with ProcessPoolExecutor() as ex:
         if cmd == "sim":
             out = pd.DataFrame([x for r in ex.map(_sim, [r for r in rows if r.kind == "dropped"]) for x in r])
@@ -313,6 +441,11 @@ def main() -> None:
             out["dark_rejected"] = out.D_F > D9
             out["covered"] = (out.R_true >= out.R_lo) & (out.R_true <= out.R_hi)
             print(out.groupby("R_true")[["dark_rejected", "covered"]].mean())
+        elif cmd == "loose":
+            lum = pd.read_csv(RESULTS / "explore_dropped_fits.csv").query("verdict == 'luminous favoured' and kind == 'dropped'")
+            out = pd.DataFrame(ex.map(_loose, [r for r in rows if r.source_id in set(lum.source_id)]))
+            out.to_csv(RESULTS / "explore_dropped_loose.csv", index=False)
+            print(out.round(2).to_string(index=False))
         else:
             out = pd.DataFrame(ex.map(_fit, rows))
             out.to_csv(RESULTS / "explore_dropped_fits.csv", index=False)
