@@ -38,7 +38,7 @@ carries a second problem (crowding, an inner binary); Gaia's own rejection of la
 
 ## Results: iteration 1 (run 2026-12-23): PASS on the line set above, with doubts
 
-331 stars with epoch data at the cut-off for this run (`results/explore_screener_iter1_ids.txt`); 4,000 injections. Gaia's quoted epoch
+328 stars with epoch data at the cut-off for this run (`results/explore_screener_iter1_ids.txt`); 4,000 injections. Gaia's quoted epoch
 errors are good: quiet stars need a floor of 0.000–0.027 mas per transit. Chosen on the train half: `chi12` < 1.5, `f_lo` > 0.274 M☉.
 
 | test half | rule | ML | n |
@@ -69,3 +69,46 @@ Nothing is retuned: the thresholds and trees above are applied as they are. Code
    by more than half against quiet hosts, its 98 % is a property of the hosts, not of the method.
 4. **Ablation:** the ML retrained without `chi5`, `chi12`, `n`, `g`, `plx_used` (everything that can identify the host).
 5. **Known answers:** Gaia BH1, BH2, BH3 themselves through both.
+
+![recovery](plots/explore_screener.png)
+
+## Results: attack (run 2026-12-23)
+
+Real stars flagged (nothing retuned):
+
+| | rule | ML | ML without host features |
+|---|---|---|---|
+| **sweep's real targets (68; 66 have epoch data, 62 with ≥ 25 transits)** | **0 / 62** (95 %: < 5.8 %) | **49 / 62 (79 %)** | 41 / 62 (66 %) |
+| disturbed, test + fresh | 2 / 161 = 1.2 % (0.3–4.4 %) | 3.1 % (1.3–7.1 %) | 1.9 % (0.6–5.3 %) |
+| quiet, test + fresh | 0 / 198 (< 1.9 %) | 1.0 % | 0.5 % |
+| Gaia BH1, BH2, BH3 | 3 / 3 | 3 / 3 | 2 / 3 (misses BH1) |
+
+Injected black holes recovered:
+
+| | rule | ML | ML without host features |
+|---|---|---|---|
+| BH3 twins, quiet hosts | 84 % | 98 % | 94 % |
+| BH3 twins, **disturbed** hosts | **7 %** | 72 % | 86 % |
+
+1. **The ML screener fails** its ≤ 10 % line by a wide margin. The big movers are broken solutions of a kind it never saw in training, and it calls them
+   black holes. Its 98 % is not usable. Dropping the host features does not help: the training set lacked the right contaminants.
+2. **The rule passes** every line. Why it works: a real orbit fits, a broken solution does not. No Kepler orbit fits 56 of the 62 targets (reduced
+   χ² > 10; 46 of them > 100). So the epoch data say most of what outranks BH3 in the cheap screen is not orbital motion of one star at all.
+3. **The rule's price:** it asks for a clean fit (χ² < 1.5), so a black hole in a star with any second problem is lost, 93 % of the time. BH3 itself
+   passes with 1.38, so the cut is close to losing the real one: bright stars need a larger noise floor or a looser cut.
+4. **Looser cuts, looked at after the fact (does not count):** `chi12` < 2 keeps 89 % of twins and 11 % in disturbed hosts, flagging 0 / 62 targets and
+   3 / 161 disturbed; < 5 gives 93 % and 32 %, 3 / 62 and 15 / 161.
+
+**Against the moonshot's stop rule:** not triggered. The rule recovers well over half of BH3-like systems at BH3's signal, for clean stars.
+Useful range: ≥ 10 M☉ to about 6,000–9,000 d, ≥ 3 M☉ to about 4,000 d; past ~17,000 d nearly blind (3–8 %).
+
+**Limits.** The curve's error bars treat injections as independent, but they share 94 host stars. The threshold f_lo > 0.27 M☉ lets white dwarfs and neutron
+stars through at short periods (1.4 M☉: 94 % at 1,000–1,763 d), so a flag means "dark and at least this heavy", not "black hole". And 0 of 62 still allows up to ~80 of the ~1,360.
+Even 1.2 % would be far too many over all disturbed stars in the sky: this is a second stage for a shortlist, not a whole-sky search.
+
+## For iteration 2 (the last one the stop rule allows)
+
+- Contaminants from the real target population in training, and a **fresh** field to judge on: the 62 above are now used up.
+- A brightness-dependent noise floor (BH3 at 1.38 against a cut of 1.5), and a looser fit cut chosen on training data only.
+- Decide whether ML earns its place at all: it has to beat the rule on the fresh field, not on injections.
+- Then the frozen plan, for Finn's merge.

@@ -13,7 +13,7 @@ import pandas as pd
 from gaia_dark.dr4 import BH3
 from gaia_dark.epoch import have, load
 from gaia_dark.epoch_cal import PICKS
-from gaia_dark.m1 import RESULTS
+from gaia_dark.m1 import PLOTS, RESULTS
 from gaia_dark.screener import features
 from gaia_dark.sim import design, orbit
 
@@ -154,5 +154,40 @@ def judge() -> None:
         ["source_id", "kind", "g", "plx", "ruwe3", "ruwe4", "n", "chi5", "chi12", "sig", "f_lo", "P_best", "e_best", "a0_best"]].to_string())
 
 
+def plot() -> None:
+    """Rule-based recovery against period and companion mass, test half, with the BH3 twins marked."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    d = pd.read_csv(OUT)
+    C, F = pick_rule(d[d.train])
+    te = d[~d.train]
+    fig, ax = plt.subplots(figsize=(7.5, 4.5))
+    edges = np.geomspace(1000, 30000, 6)
+    for m2, col in (((1.4,), "0.6"), ((3, 5), "#a9cdf5"), ((10,), "#257de0"), ((20, 33), "#0b2f5c")):
+        q = te[(te.kind == "inject") & te.m2.isin(m2)]
+        g = q.assign(hit=rule(q, C, F)).groupby(pd.cut(q.P, edges, labels=False)).hit.agg(["mean", "size"])
+        x = np.sqrt(edges[1:] * edges[:-1])
+        ax.errorbar(x, g["mean"], np.sqrt(g["mean"] * (1 - g["mean"]) / g["size"]), color=col, lw=2, marker="o", ms=4,
+                    label=" and ".join(f"{m:g}" for m in m2) + " M☉")
+    t = te[te.kind == "twin_bh3"]
+    ax.plot(t.P.iloc[0], rule(t, C, F).mean(), "*", color="#f47230", ms=16, label="BH3 twins, random phase")
+    ax.axvline(1970, color="0.6", lw=1, ls="--")
+    ax.text(2020, 0.02, "DR4 span", fontsize=8, color="0.4")
+    ax.set(xscale="log", ylim=(0, 1), xlabel="orbital period (days)", ylabel="share recovered")
+    ax.set_title("EXPLORATORY: dark companions injected into real, quiet Gaia stars (rule-based screener)", fontsize=10)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.legend(frameon=False, fontsize=8, title="companion mass")
+    fig.tight_layout()
+    fig.savefig(PLOTS / "explore_screener.png", dpi=130)
+
+
 if __name__ == "__main__":
-    score(int(sys.argv[2]) if len(sys.argv) > 2 else 4000) if sys.argv[1] == "score" else judge()
+    match sys.argv[1]:
+        case "score":
+            score(int(sys.argv[2]) if len(sys.argv) > 2 else 4000)
+        case "judge":
+            judge()
+        case "plot":
+            plot()

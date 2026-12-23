@@ -1,7 +1,8 @@
 # EXPLORATORY: reading DR4's raw transits, and the first screener on them (ROADMAP.md §4.2)
 
 Not pre-registered (no FREEZE entry). This is the development ground for stage 3: the plan that gets frozen will be
-written from what is learned here. **No star from the full-sky screen's list is read here.** The only epoch data used
+written from what is learned here. **No star from the full-sky screen's list is read here.** (Amended the same day: 68
+stars of the 5 % sample's list were read later as a development field, see `EXPLORE_SCREENER.md` § Attack.) The only epoch data used
 are the three known black holes (known answers) and a random set of quiet stars (noise calibration), which are
 excluded from any later search. Code: `src/gaia_dark/epoch.py` (reader), `src/gaia_dark/epoch_test.py` (this test).
 
