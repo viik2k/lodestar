@@ -84,6 +84,7 @@ Full table: `results/explore_dropped.csv`. Fits, controls included: `results/exp
 
 **Rules tightened after the fits were seen** (each can only weaken a verdict): the RV orbit may move within its errors (`loose`; 2 of 15 luminous calls fell); R must be below 1 under both
 zero points (1 fell); if neither a dark companion nor a star fits, the RV orbit is suspect (1 fell).
+`explore_dropped_loose.csv` was run before the second rule: a rerun has 14 rows, without 5865217647344332928, and no verdict changes.
 
 **Limits.** *One* and *pair* use ordinary dwarfs, so stripped or rapidly rotating stars are not covered. Eclipse calls are DR4's classification, not a
 light curve read here. Ground velocities: LAMOST DR11 has 10 of the 56 at medium resolution; APOGEE DR17 has none; SDSS-V's newest release was not reachable. Papers: every
