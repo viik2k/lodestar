@@ -5,6 +5,7 @@ Method and pass lines written first, in EXPLORE_SCREENER.md. Library only; scree
 For each trial period the best Kepler orbit is found (P, e, tp by batched search, the other nine parameters linear).
 Each orbit has an astrometric mass function  f = (a0/plx)^3 / P^2 = M2^3 / (M1+M2)^2  (Msun, AU, yr) if the companion
 is dark. Past the data's span P is not measured, so the score is the SMALLEST f of any orbit that fits.
+Not a certified limit: only the best orbit per trial period is kept, on a coarse grid past the span (EXPLORE_OVERLAP.md).
 """
 import numpy as np
 import pandas as pd

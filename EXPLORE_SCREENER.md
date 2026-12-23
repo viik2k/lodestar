@@ -106,7 +106,13 @@ Useful range: ≥ 10 M☉ to about 6,000–9,000 d, ≥ 3 M☉ to about 4,000 d;
 stars through at short periods (1.4 M☉: 94 % at 1,000–1,763 d), so a flag means "dark and at least this heavy", not "black hole". And 0 of 62 still allows up to ~80 of the ~1,360.
 Even 1.2 % would be far too many over all disturbed stars in the sky: this is a second stage for a shortlist, not a whole-sky search.
 
-## For iteration 2 (the last one the stop rule allows)
+## Compared with others (2026-12-23, `EXPLORE_OVERLAP.md`)
+
+Çetin (arXiv:2612.02630) and OpenOrbit (arXiv:2612.30798) were read and Çetin's rule run beside ours. **Çetin covers the long-period black holes; the advice is
+not to do iteration 2.** At the same mass bar ours adds 2 of 640. **Correction:** `f_lo` is not a true lower limit: at Δχ² = 2.71 it puts BH3 at 34.9 M☉, above the published
+32.7 (coarse period grid, best orbit only). The flags above stand; masses from `f_lo` should not be quoted.
+
+## For iteration 2 (the last one the stop rule allows; on hold, see above)
 
 - Contaminants from the real target population in training, and a **fresh** field to judge on: the 62 above are now used up.
 - A brightness-dependent noise floor (BH3 at 1.38 against a cut of 1.5), and a looser fit cut chosen on training data only.
