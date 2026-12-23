@@ -35,8 +35,8 @@ orbits, with a known-answer test and a fixed plan. Run on DR4's 21,632 qualifyin
 Gaia BH1, BH2 and BH3 and kept 25 systems. DPAC's graded list of 126 black-hole candidates rates 16 of
 them solid and 6 candidate, and refutes none. The other three are luminous giants the triage itself
 flagged. The triage missed 10 of DPAC's 26 solid systems, nine of them at one parallax cut calibrated on
-DR3. An exploratory search found no credible candidate missing from DPAC's list. The most striking, a
-giant with an apparent mass function of 20 M☉, has LAMOST velocities that imply 2.4 M☉ and an
+DR3. None of 56 further systems from an exploratory search survived my checks, though two have since
+been published by others as candidates. The most striking of the 56, a giant with an apparent mass function of 20 M☉, has LAMOST velocities that imply 2.4 M☉ and an
 ultraviolet excess that fits a hot companion.
 
 ## 1. Context
@@ -93,7 +93,7 @@ that cut removed, 8 of the 9 are recovered. The ninth (BH17, P = 21.6 d) also fa
 eccentricity-error cut, whose DR3 limit, 0.079 ln P − 0.244, is negative for P < 22 d. Changing either
 cut would need a new pre-registered plan, so I report them as lessons, not corrections.
 
-## 5. No new candidates
+## 5. Systems not on DPAC's list
 
 In exploratory work I checked whether anything Lodestar flagged is missing from DPAC's list: the
 triage, its parallax-relaxed re-run, and a sweep of spectroscopic-only orbits with an RV mass function
@@ -109,6 +109,10 @@ inspection:
   Gaia's own spectral fits disagree in the way a composite spectrum would make them.
 - **Gaia DR4 3132603018036157696**, a rapidly rotating A star (vbroad 244 km s⁻¹) with 12 RV epochs and
   e = 0.35 at P = 3.5 d, which looks like a poor orbit fit.
+
+The luminosity screen only says that a stellar companion cannot be excluded. Two of the systems it removed have
+since been published as black-hole candidates from fits to Gaia's epoch astrometry, which I had not made: 5880159842877908352 (P = 63.3 d; Li 2026) and 4266094571682171136 (P = 82.8 d; Liu et al.
+2026). I claim neither. Both are DR4 single-lined orbits, and both still need follow-up.
 
 ## 6. Data and code
 
@@ -146,6 +150,8 @@ checked [and rewrote] the text and verified the numbers [wording to match the AA
 - Harris, C. R., et al. 2020, Nature, 585, 357
 - Hunter, J. D. 2007, CSE, 9, 90
 - Jayasinghe, T., et al. 2023, MNRAS, 521, 5927
+- Li, Z. 2026, arXiv:2612.23196
+- Liu, D., et al. 2026, arXiv:2612.21534
 - Martin, D. C., et al. 2005, ApJL, 619, L1
 - Monguió, M., et al. 2020, A&A, 638, A18
 - pandas development team 2020, pandas, Zenodo, doi:10.5281/zenodo.3509134

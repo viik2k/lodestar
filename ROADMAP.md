@@ -72,6 +72,12 @@ the epoch positions.
 3. **Full orbit fit** for the few hundred stars the screener ranks highest, then the same mass-function
    and RV checks as Arm B.
 
+**Others are on the same path (noted 2026-12-23).** Çetin (arXiv:2612.02630, archived before DR4) puts a lower limit on a
+dark companion's mass from a partial orbit, minimised over period and eccentricity, uses the DR3 → DR4 proper-motion
+mismatch as the prefilter, and plans a candidates paper. OpenOrbit (arXiv:2612.30798) searches epoch astrometry to 10,000 d and
+flags poorly constrained long orbits; Gaia's Eleven (arXiv:2612.33435) covers G < 16. Compare the screener with these
+before freezing it, and say what it can still find that they won't.
+
 The epoch data is far too large to download whole; it is read per star through DataLink. Training and
 fitting are heavy compute, so they belong on CT123 `ai-lab` (16 GB, `/lab` 200 GB, parked since
 2026-10-09; restarting it is Finn's call), one heavy job at a time on alduin.
