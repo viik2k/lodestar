@@ -82,4 +82,7 @@ period and using the fitted parallax rather than its upper end; he scans every s
 3. **What is really open:** stars brighter than G = 10, which his run skips and where OpenOrbit is weak past ~2,500 d; and dark companions of 1–3 M☉ on long orbits, which his
    3 M☉ bar throws away by design. Ours flags them, but it cannot tell a neutron star from a white dwarf or a faint star, so that needs a starlight test first.
 
+**How steady these numbers are.** A full rerun after 146 more random stars were cached gives each fit another random seed: 1 of 640 instead of 2, 40 of 62 instead of 43, cells of the table
+move by up to 0.05, and the answer is the same. On the original star set, 79 sampled rows (every 16th) come back identical.
+
 **Limits.** One star type at one distance; his rule is imitated with our fitter; "disturbed" hosts are our own calibration set. Exploratory throughout.
