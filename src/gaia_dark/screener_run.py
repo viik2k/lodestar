@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from gaia_dark.dr4 import BH3
-from gaia_dark.epoch import EPOCH, load
+from gaia_dark.epoch import have, load
 from gaia_dark.epoch_cal import PICKS
 from gaia_dark.m1 import RESULTS
 from gaia_dark.screener import features
@@ -27,7 +27,7 @@ def is_train(sid) -> bool:
 
 def stars() -> pd.DataFrame:
     c = pd.read_csv(PICKS)
-    c = c[[(EPOCH / f"{i}.ecsv").exists() for i in c.source_id]].copy()
+    c = c[[have(i) for i in c.source_id]].copy()
     c["n"] = [len(load(i)) for i in c.source_id]
     print(f"{len(c)} stars with epoch data; {(c.n < N_MIN).sum()} dropped for < {N_MIN} transits")
     c = c[c.n >= N_MIN].reset_index(drop=True)

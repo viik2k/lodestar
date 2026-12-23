@@ -7,7 +7,7 @@ import sys
 import numpy as np
 import pandas as pd
 
-from gaia_dark.epoch import EPOCH, fetch
+from gaia_dark.epoch import fetch, have
 from gaia_dark.m1 import DATA, RESULTS
 from gaia_dark.screen import score
 
@@ -35,7 +35,8 @@ def pick() -> pd.DataFrame:
 if __name__ == "__main__":
     if not PICKS.exists():
         pick().to_csv(PICKS, index=False)
-    c = pd.read_csv(PICKS).sample(frac=1, random_state=1)  # shuffled, so a partial download is still balanced
+    c = pd.read_csv(PICKS).sample(frac=1, random_state=1)  # shuffled, so a partial download is balanced
+    c = c.sort_values("kind", key=lambda k: k == "random", kind="stable")  # the random set last: the test needs it least
     if "--pick" not in sys.argv:
-        fetch(c.source_id, chunk=25)
-        print("have", sum((EPOCH / f"{i}.ecsv").exists() for i in c.source_id), "of", len(c))
+        fetch(c.source_id)
+        print("have", sum(have(i) for i in c.source_id), "of", len(c))
