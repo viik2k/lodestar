@@ -23,6 +23,8 @@ our grid, 33.6 on a grid 25 times finer), so his imitation gets a grid three tim
 
 ## Answer (2026-12-23): he has the long-period black holes covered. Don't freeze a second search for them.
 
+**Decided the same day: Finn agreed, the search is stopped.** `screener.py` stays, for checking his candidates when they are published.
+
 **The line above was met on paper, and that is misleading.** In quiet hosts our rule flags up to 32 % of black holes that his does not. All 67 of those
 are there because our mass bar is lower (0.27 against 2.08 M☉ in mass function): the data show something dark, not something heavier than 3 M☉. Put his bar
 on our rule and **2 of 640** are left. I wrote the line without asking for equal bars; that was the mistake.
