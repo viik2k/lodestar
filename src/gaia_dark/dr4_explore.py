@@ -22,6 +22,7 @@ from astropy.timeseries import LombScargle
 
 from gaia_dark.dr4 import (DATA, F_FETCH, JOINS, NSS, RESULTS, S4, SEL, _q, fetch_epochs, fit_k, thiele_innes,
                            to_m2)
+from gaia_dark.m2 import ms_ridge
 from gaia_dark.watch import simbad
 
 OUT = RESULTS / "explore_dr4_tierB.csv"
@@ -41,11 +42,13 @@ def arm_b_input() -> pd.DataFrame:
     """Every DR4 orbit Arm B judged. The release-night run left it in data/, which git ignores, so a fresh
     clone refills it here with the query of the frozen dr4.arm_b, word for word."""
     cols = ", ".join([f"n.{c}" for c in NSS] + [SEL])
-    return cached("gaiadr4_armB.csv", lambda: _q(
+    d = cached("gaiadr4_armB.csv", lambda: _q(
         f"SELECT {cols} FROM {S4}.nss_two_body_orbit AS n JOIN {S4}.all_source_astrometry AS a "
         f"ON a.source_id = n.source_id {JOINS} WHERE n.solution_type IN ('Orbital', 'AstroSpectroSB1') "
         f"AND n.parallax > 5 * n.parallax_error "
         f"AND POWER(n.semi_major_axis / n.parallax, 3) > {F_FETCH} * POWER(n.period / 365.25, 2)", sync=False))
+    ms_ridge()  # refills too: without it m2.triage falls back to M1_lo = 0, which release night didn't
+    return d
 
 
 def f_k(K, P, e):
