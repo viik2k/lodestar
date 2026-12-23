@@ -11,6 +11,10 @@ as a red run. With no argument it only runs the self-check.
 
 The first fetch for a (kind, star) pair is recorded silently, with a "(seeded)" marker row, so the
 first run doesn't report a star's whole history. A star seeded with no papers still reports its first.
+
+Every arXiv paper since DR4 is also read once for Gaia ids that appear in results/*.csv (paper_ids.py). A paper
+that was read gets a ("ids", "", arXiv id) row; one that could not be is tried again the next week. A withdrawn or PDF-only
+paper is reported once, to be read by hand.
 """
 import re
 import sys
@@ -23,6 +27,7 @@ import pandas as pd
 
 from gaia_dark.dr4 import BH3, NAMES
 from gaia_dark.m1 import RESULTS
+from gaia_dark.paper_ids import PDF_ONLY, SINCE, scan
 
 ARXIV = "https://export.arxiv.org/api/query"
 ARXIV_Q = 'abs:Gaia AND (abs:"black hole" OR abs:"dark companion")'
@@ -127,6 +132,27 @@ def markdown(report: list[dict], names: dict[str, str]) -> str:
     return "\n".join(out)
 
 
+def name_our_stars(seen: pd.DataFrame, scan=scan) -> tuple[pd.DataFrame, str, dict]:
+    """Read the papers in the state that nobody has read yet; return (new state, Markdown, unreadable papers)."""
+    ax = seen[(seen.kind == "arxiv") & (seen.key != SEED) & (seen.date >= SINCE) & ~seen.key.isin(seen[seen.kind == "ids"].key)]
+    hits, failed = scan(list(ax.key))
+    title, out = dict(zip(ax.key, ax.title)), []
+    for k, h in hits.items():
+        # systems on DPAC's own black-hole list are named by every paper on the subject: count them, show the rest
+        new = {s: said for s, said in h.items() if not any("gaia_black_hole_name=" in x for x in said)}
+        if new:
+            more = f" (and {len(h) - len(new)} of DPAC's black holes)" if len(h) > len(new) else ""
+            out.append(f"- [{clean(title[k])}](https://arxiv.org/abs/{k}) names{more}:")
+            out += [f"  - {s}: {clean('; '.join(said))}" for s, said in new.items()]
+    for k in [k for k, why in failed.items() if PDF_ONLY in why]:
+        del failed[k]
+        hits[k] = {}
+        out.append(f"- [{clean(title[k])}](https://arxiv.org/abs/{k}) has no source to search (withdrawn, or PDF only): check it by hand")
+    add = pd.DataFrame([dict(kind="ids", star="", key=k, title=" ".join(h), date="") for k, h in hits.items()], columns=COLS)
+    md = "\n".join(["### Papers that name our stars, and what we had said", "", *out, "", ""]) if out else ""
+    return pd.concat([seen, add], ignore_index=True), md, failed
+
+
 def main(state: Path) -> int:
     seen = pd.read_csv(state, dtype=str, keep_default_na=False) if state.exists() else pd.DataFrame(columns=COLS)
     names = stars()
@@ -141,9 +167,12 @@ def main(state: Path) -> int:
         fetched |= got
         log(f"WATCH: {name}: {sum(map(len, got.values()))} rows over {len(got)} groups")
     seen, report = merge(seen, fetched)
+    seen, ids_md, unread = name_our_stars(seen)
+    for k, why in unread.items():
+        log(f"WATCH: could not read {k}, will retry next week: {why}")
     seen.to_csv(state, index=False)
     log(f"WATCH: {len(report)} new; state {state} has {len(seen)} rows")
-    print(markdown(report, names), end="")
+    print(ids_md + markdown(report, names), end="")
     return 1 if failed else 0
 
 
@@ -177,6 +206,21 @@ def _selfcheck():
         raise AssertionError("an arXiv error entry must raise")
     except RuntimeError:
         pass
+    p1, p2 = dict(key="2612.1", title="T1", date="2026-12-14"), dict(key="2612.2", title="T2", date="2026-12-15")
+    s5, _ = merge(s0, {("arxiv", ""): [p1, p2, dict(key="2501.1", title="old", date="2025-01-01")]})
+    asked = []
+
+    def fake(keys):
+        asked.append(keys)
+        return {k: {"77": ["x.csv (survives=False)"], "88": ["y.csv (gaia_black_hole_name=B)"]} for k in keys if k != "2612.2"}, {
+            k: "down" for k in keys if k == "2612.2"}
+    s6, md, bad = name_our_stars(s5, fake)
+    assert asked == [["2612.1", "2612.2"]] and list(bad) == ["2612.2"], "only DR4-era papers are read"
+    assert "77: x.csv" in md and "88:" not in md and "and 1 of DPAC" in md, md
+    s7, md, _ = name_our_stars(s6, fake)
+    assert asked[1] == ["2612.2"] and md == "" and len(s7) == len(s6), "read once; an unreadable paper is retried"
+    s8, md, bad = name_our_stars(s6, lambda keys: ({}, {k: f"ValueError: {PDF_ONLY}" for k in keys}))
+    assert "2612.2" in md and "by hand" in md and not bad and len(s8) == len(s6) + 1, "a PDF-only paper is reported once"
     log("watch self-check passed")
 
 

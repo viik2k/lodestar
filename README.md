@@ -27,7 +27,7 @@ peer reviewed.
 | **M1** | Rank all 169,222 Gaia DR3 astrometric orbits by the mass function *f* | Done. The two known black holes come out at rank 26 (Gaia BH1) and 28 (Gaia BH2), in the top 0.02%. |
 | **M2** | Checks fixed in advance (`M2_PLAN.md`), run on every orbit with *f* over 0.5 M☉ | Frozen as v2.2. Of the 361 with a trustworthy orbit fit, 3 pass, all Tier B: rank 19, BH1 and BH2. |
 | **DR4 test** | Rerun on Gaia DR4 (`DR4_PLAN.md`): Arm A checks the shortlist and Gaia BH3, Arm B runs the M2 checks on every DR4 orbit | Done (5 December, after one logged two-line fix). BH1, BH2 and BH3 CONFIRMED; rank 19 UNTESTABLE (no DR4 orbit). Arm B kept 25 of 21,632 orbits, all Tier B, including all three known black holes. The referee's independent score is still to come. |
-| **Against DPAC's list** | Exploratory: Arm B's 25 against the Gaia team's own graded black-hole list (arXiv:2612.04279) | 16 are DPAC "solid", 6 "candidate", none refuted; the other 3 are giants the triage had flagged. It missed 10 of DPAC's 26 solid ones, 9 at one parallax cut. None of the 56 other systems we flagged survived our checks, but two have since been published by others as candidates. See `EXPLORE_DR4.md`. |
+| **Against DPAC's list** | Exploratory: Arm B's 25 against the Gaia team's own graded black-hole list (arXiv:2612.04279) | 16 are DPAC "solid", 6 "candidate", none refuted; the other 3 are giants the triage had flagged. It missed 10 of DPAC's 26 solid ones, 9 at one parallax cut. None of the 56 other systems we flagged survived our checks, but two have since been published by others as candidates. Re-tested on DR4's raw transits: none shown dark, 21 have a shining companion, 35 can't be told either way. See `EXPLORE_DR4.md` and `EXPLORE_DROPPED.md`. |
 | **Write-up** | A short research note (`NOTE_DRAFT.md`) | Draft, not submitted. |
 | **Watch** | Weekly check for new papers on our stars | Running on a private Forgejo runner. |
 
@@ -138,7 +138,8 @@ fails, try again later.
    out-of-sample check, though an easy one: Gaia's team found BH3 in this same data.
 4. **The watch.** `src/gaia_dark/watch.py` runs weekly (`.forgejo/workflows/watch.yml`). It checks SIMBAD
    for new papers on our stars, and arXiv for new Gaia dark-companion papers, and opens an issue in a
-   private tracker (`arche/Tasks`) when something is new. Its state lives on branch `watch`.
+   private tracker (`arche/Tasks`) when something is new. It also reads each new paper for the Gaia ids in
+   `results/` and says which of our stars it names (`paper_ids.py`). Its state lives on branch `watch`.
 
 What comes after DR4 is in `ROADMAP.md`.
 
