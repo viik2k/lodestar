@@ -138,7 +138,8 @@ fails, try again later.
    out-of-sample check, though an easy one: Gaia's team found BH3 in this same data.
 4. **The watch.** `src/gaia_dark/watch.py` runs weekly (`.forgejo/workflows/watch.yml`). It checks SIMBAD
    for new papers on our stars, and arXiv for new Gaia dark-companion papers, and opens an issue in a
-   private tracker (`arche/Tasks`) when something is new. Its state lives on branch `watch`.
+   private tracker (`arche/Tasks`) when something is new. It also reads each new paper for the Gaia ids in
+   `results/` and says which of our stars it names (`paper_ids.py`). Its state lives on branch `watch`.
 
 What comes after DR4 is in `ROADMAP.md`.
 
