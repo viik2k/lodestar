@@ -20,7 +20,8 @@ import numpy as np
 import pandas as pd
 from astropy.timeseries import LombScargle
 
-from gaia_dark.dr4 import DATA, RESULTS, _q, fetch_epochs, fit_k, thiele_innes, to_m2
+from gaia_dark.dr4 import (DATA, F_FETCH, JOINS, NSS, RESULTS, S4, SEL, _q, fetch_epochs, fit_k, thiele_innes,
+                           to_m2)
 from gaia_dark.watch import simbad
 
 OUT = RESULTS / "explore_dr4_tierB.csv"
@@ -31,8 +32,20 @@ DR3_WIN = (2014.5626, 2017.4071)  # DR3 data span (J2014.5626 to J2017.4071); it
 def cached(name: str, fn) -> pd.DataFrame:
     path = DATA / name
     if not path.exists():
+        DATA.mkdir(exist_ok=True)  # git ignores data/, so a fresh clone has none
         fn().to_csv(path, index=False)
     return pd.read_csv(path)
+
+
+def arm_b_input() -> pd.DataFrame:
+    """Every DR4 orbit Arm B judged. The release-night run left it in data/, which git ignores, so a fresh
+    clone refills it here with the query of the frozen dr4.arm_b, word for word."""
+    cols = ", ".join([f"n.{c}" for c in NSS] + [SEL])
+    return cached("gaiadr4_armB.csv", lambda: _q(
+        f"SELECT {cols} FROM {S4}.nss_two_body_orbit AS n JOIN {S4}.all_source_astrometry AS a "
+        f"ON a.source_id = n.source_id {JOINS} WHERE n.solution_type IN ('Orbital', 'AstroSpectroSB1') "
+        f"AND n.parallax > 5 * n.parallax_error "
+        f"AND POWER(n.semi_major_axis / n.parallax, 3) > {F_FETCH} * POWER(n.period / 365.25, 2)", sync=False))
 
 
 def f_k(K, P, e):
@@ -95,7 +108,7 @@ def dpm_pred(o, n: int = 400, win=DR3_WIN) -> np.ndarray:
 
 def main() -> None:
     c = pd.read_csv(RESULTS / "dr4_armB_candidates.csv")
-    d = to_m2(pd.read_csv(DATA / "gaiadr4_armB.csv").merge(c[["source_id", "solution_type"]]))
+    d = to_m2(arm_b_input().merge(c[["source_id", "solution_type"]]))
     ids = c.source_id.tolist()
     il = ", ".join(map(str, ids))
 

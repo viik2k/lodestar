@@ -97,7 +97,8 @@ Keys: **1–6** switch tabs, **e** saves what's on screen to `exports/` (a CSV o
 and **q** quits. A filtered table saved from the app is labelled exploratory, because the filter was
 chosen after looking.
 
-The app's own check: `uv run --extra tui python -m gaia_dark.tui --selfcheck`.
+The app's own check: `uv run --extra tui python -m gaia_dark.tui --selfcheck`. Make `results/ranked.csv` first
+(Quick start), or it stops at the missing table.
 
 ## Commands
 
@@ -113,7 +114,7 @@ fails, try again later.
 | `uv run python -m gaia_dark.dr4 preflight` | Release night: checks that DR4's tables and columns are what the code expects. |
 | `uv run python -m gaia_dark.dr4` | The real DR4 run, already done (`RELEASE_DAY.md`). Running it again overwrites the release-night records in `results/`; restore them with `git checkout results/`. |
 | `uv run python -m gaia_dark.dr4_explore` | Exploratory follow-up on DR4 (`EXPLORE_DR4.md`). Also `dr4_dpac`, `dr4_new`, `dr4_lead`. |
-| `uv run python -m gaia_dark.note` | Recomputes and asserts every number in `NOTE_DRAFT.md`, and draws its figure. |
+| `uv run python -m gaia_dark.note` | Recomputes and asserts every number in `NOTE_DRAFT.md`, and draws its figure. In a fresh clone it first fetches the 21,632 DR4 orbits Arm B judged, which can sit in ESA's queue. |
 | `uv run python -m gaia_dark.watch` | The watch's self-check. With a file (`watch STATE.csv`) it fetches new papers. |
 | `python3 -I referee/score.py …` | The referee's independent checks (stdlib only). See each script's header. |
 
