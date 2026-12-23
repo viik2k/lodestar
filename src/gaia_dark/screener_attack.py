@@ -15,6 +15,7 @@ from gaia_dark.m1 import BH1, BH2, RESULTS
 from gaia_dark.screener_run import FEATS, M1, N_MIN, OUT, floors, is_train, job, rule, train
 
 TAIL, OUT2 = RESULTS / "explore_screen_tail_fixed.csv", RESULTS / "explore_screener_attack.csv"
+TAIL_IDS = RESULTS / "explore_screener_tail_ids.csv"  # exact DR4 ids, from the sweep's cache (the tail file rounds them)
 ITER1 = RESULTS / "explore_screener_iter1_ids.txt"
 HOSTLESS = [f for f in FEATS if f not in ("chi5", "chi12", "n", "g", "plx_used")]
 
@@ -33,6 +34,7 @@ def score(n_inj: int) -> None:
     fl = floors(c[c.source_id.isin(old)])  # iteration 1's floors, from iteration 1's stars
     fresh = c[~c.source_id.isin(old)].assign(set="fresh")
     t = pd.read_csv(TAIL)
+    t["source_id"] = t.source_id.map(pd.read_csv(TAIL_IDS).set_index("dr3_id").dr4_id)  # epoch data go by DR4 id
     print(f"tail: {t.source_id.nunique()} stars, {sum(have(i) for i in t.source_id)} with epoch data")
     t = t[[have(i) for i in t.source_id]].assign(kind="tail", set="tail", train=False)
     t["gbin"] = pd.cut(t.g.clip(9.01, 17.99), G_BINS, labels=False)
@@ -94,7 +96,7 @@ def judge() -> None:
 if __name__ == "__main__":
     match sys.argv[1]:
         case "fetch":
-            fetch(pd.read_csv(TAIL).source_id)
+            fetch(pd.read_csv(TAIL_IDS).dr4_id)
         case "score":
             score(int(sys.argv[2]) if len(sys.argv) > 2 else 800)
         case "judge":
