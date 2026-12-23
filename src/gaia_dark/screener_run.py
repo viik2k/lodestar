@@ -1,7 +1,7 @@
 """EXPLORATORY: injection-recovery for the epoch screener. Plan and pass lines first: EXPLORE_SCREENER.md.
 
 uv run python -m gaia_dark.screener_run score [N_INJ]   heavy: scores real stars and injections (all cores)
-uv run python -m gaia_dark.screener_run judge           picks thresholds on the train half, reads the test half
+uv run --with scikit-learn python -m gaia_dark.screener_run judge           picks thresholds on the train half, reads the test half
 """
 import sys
 import zlib

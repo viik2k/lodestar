@@ -21,7 +21,7 @@ PDF_ONLY = "no source: withdrawn, or PDF only"
 SINCE = "2026-12-01"  # DR4's papers; older ones cannot be about it
 TEXT = (".tex", ".txt", ".csv", ".dat", ".tsv", ".mrt", ".bbl", ".ecsv", ".tbl")
 # lists of random or calibration stars: a match there says nothing about a candidate
-SKIP = ("explore_dropped_stars", "explore_screen", "explore_sim", "explore_epoch", "explore_survival")
+SKIP = ("explore_dropped_s", "explore_overlap", "explore_screen", "explore_sim", "explore_epoch", "explore_survival")
 SAID = ("verdict", "tier", "fail", "survives", "cls", "gaia_black_hole_name", "refute_reason")
 
 
@@ -35,8 +35,10 @@ def ours() -> dict[str, list[str]]:
         cols = [c for c in d if re.fullmatch(r"(dr[34]_)?source_id(_dr[34])?|dr[34]_id", c)]
         for r in d.to_dict("records"):
             said = ", ".join(f"{c}={r[c]}" for c in SAID if r.get(c))
+            said = p.name + (f" ({said})" if said else "")
             for s in {r[c] for c in cols if re.fullmatch(r"\d{16,19}", r[c])}:
-                out.setdefault(s, []).append(p.name + (f" ({said})" if said else ""))
+                if said not in out.setdefault(s, []):  # some files hold a star on several rows
+                    out[s].append(said)
     return out
 
 
@@ -90,6 +92,9 @@ def scan(keys, fetch=source, pause: float = 3) -> tuple[dict[str, dict[str, list
 def _selfcheck():
     assert gaia_ids(r"DR4\,5880159842877908352, $4266094571\,682171136$; 0.1234567890123456789 12345") == {
         "5880159842877908352", "4266094571682171136"}
+    mine = ours()
+    assert all(len(v) == len(set(v)) for v in mine.values()), "say each thing about a star once"
+    assert not any("overlap" in x for v in mine.values() for x in v), "calibration hosts are not our stars"
     texts = {"x": "nothing", "y": "Gaia DR4 5880159842877908352"}
     hits, failed = scan(["x", "y", "z"], fetch=lambda k: texts[k], pause=0)
     assert hits["x"] == {} and list(hits["y"]) == ["5880159842877908352"] and list(failed) == ["z"], (hits, failed)

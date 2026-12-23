@@ -1,6 +1,7 @@
 """EXPLORATORY: try to break iteration 1 of the epoch screener. Plan first: EXPLORE_SCREENER.md § Attack.
 
-uv run python -m gaia_dark.screener_attack fetch | score [N_INJ] | judge
+uv run python -m gaia_dark.screener_attack fetch | score [N_INJ]
+uv run --with scikit-learn python -m gaia_dark.screener_attack judge
 """
 import sys
 from multiprocessing import Pool, cpu_count
