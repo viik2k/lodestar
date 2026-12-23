@@ -11,47 +11,62 @@ from gaia_dark.m1 import BH1, BH2, RESULTS
 from gaia_dark.sim import DR4_END, SIM, design, elements, fit5, orbit, transits
 
 
-def basis(tr, P, e, tp):
-    """The four Thiele-Innes columns: the orbit is linear in A, B, F, G once P, e, tp are fixed."""
-    M = 2 * np.pi * (tr.t.values - tp) / P
-    E = M + e * np.sin(M)
-    for _ in range(50):
+def kepler_rss(D, y, w, t, sn, cs, P, e, tp, full=False):
+    """Weighted chi2 of the best 5-parameter + Kepler model for a batch of (P, e, tp).
+
+    The orbit is linear in the Thiele-Innes A, B, F, G once P, e, tp are fixed, so project the 5 single-star
+    columns out once (QR) and solve a 4x4 system per orbit."""
+    P, e, tp = (np.atleast_1d(np.asarray(v, float))[:, None] for v in (P, e, tp))
+    M = 2 * np.pi * (((t - tp) / P + .5) % 1 - .5)
+    E = M + e * np.sin(M) / (1 - np.sin(M + e) + np.sin(M))
+    for _ in range(12):
         E = E - (E - e * np.sin(E) - M) / (1 - e * np.cos(E))
     X, Y = np.cos(E) - e, np.sqrt(1 - e * e) * np.sin(E)
-    s, c = np.sin(tr.psi.values), np.cos(tr.psi.values)
-    return np.column_stack([X * c, X * s, Y * c, Y * s])  # A, B, F, G
+    q = np.sqrt(w)
+    Q, _ = np.linalg.qr(D * q[:, None])
+    B = np.stack([X * cs, X * sn, Y * cs, Y * sn], -1) * q[None, :, None]  # A, B, F, G
+    B = B - np.einsum("tk,nkj->ntj", Q, np.einsum("tk,ntj->nkj", Q, B))
+    yy = y * q - Q @ (Q.T @ (y * q))
+    N = np.einsum("nti,ntj->nij", B, B)
+    N = N + np.eye(4) * (1e-10 * np.trace(N, axis1=1, axis2=2))[:, None, None]
+    b = np.einsum("nti,t->ni", B, yy)
+    p = np.linalg.solve(N, b[..., None])[..., 0]
+    chi2 = (yy @ yy) - (p * b).sum(1)
+    return (chi2, p) if full else chi2
+
+
+def a0_of(p):
+    A, B, F, G = p.T
+    u, v = (A * A + B * B + F * F + G * G) / 2, A * G - B * F
+    return np.sqrt(u + np.sqrt(np.maximum(u * u - v * v, 0)))
 
 
 def blind(tr: pd.DataFrame):
-    """Best (P, e, tp, a0, rms) from a grid, then a local random refine. No published element goes in."""
-    D, y, rng = design(tr), tr.al.values, np.random.default_rng(7)
-    span = np.ptp(tr.t.values)
-
-    def rss(P, e, tp):
-        X = np.column_stack([D, basis(tr, P, e, tp)])
-        p, *_ = np.linalg.lstsq(X, y, rcond=None)
-        return ((y - X @ p) ** 2).sum(), p
-
-    freqs = np.arange(1 / 20000, 1 / 100, 1 / (6 * span))
-    grid = [(rss(1 / f, e, ph / f)[0], 1 / f, e, ph / f) for f in freqs for e in (0, .3, .6, .8)
-            for ph in np.arange(0, 1, .1)]
-    best = None
-    for _, P, e, tp in sorted(grid)[:12]:
-        cur, step = (rss(P, e, tp)[0], P, e, tp), 0.1
-        while step > 1e-5:
-            better = False
-            for _ in range(40):
-                P2, e2 = cur[1] * np.exp(step * rng.normal()), np.clip(cur[2] + step * rng.normal(), 0, .95)
-                tp2 = cur[3] + step * cur[1] * rng.normal()
-                r = rss(P2, e2, tp2)[0]
-                if r < cur[0]:
-                    cur, better = (r, P2, e2, tp2), True
-            step *= 1 if better else .5
-        best = min(best, cur) if best else cur
-    r, P, e, tp = best
-    A, B, F, G = rss(P, e, tp)[1][5:]
-    u, v = (A * A + B * B + F * F + G * G) / 2, A * G - B * F
-    return P, e, tp, np.sqrt(u + np.sqrt(max(u * u - v * v, 0))), np.sqrt(r / (len(y) - 12))
+    """Best (P, e, tp, a0, rms) from a grid, then a batched random refine. No published element goes in."""
+    rng = np.random.default_rng(7)
+    args = (design(tr), tr.al.values, np.ones(len(tr)), tr.t.values, np.sin(tr.psi.values), np.cos(tr.psi.values))
+    span, t0 = np.ptp(tr.t.values), tr.t.min()
+    f, e, ph = (x.ravel() for x in np.meshgrid(np.arange(1 / 20000, 1 / 100, 1 / (6 * span)), (0, .3, .6, .8),
+                                               np.arange(0, 1, .1), indexing="ij"))
+    P, tp = 1 / f, t0 + ph / f
+    c = kepler_rss(*args, P, e, tp)
+    fits = []
+    for i in np.argsort(c)[:12]:
+        cur, step = (c[i], P[i], e[i], tp[i]), 0.1
+        for _ in range(400):  # shrink only when a whole batch finds nothing better
+            z = rng.normal(size=(3, 100)) * step
+            P2, e2, tp2 = cur[1] * np.exp(z[0]), np.clip(cur[2] + z[1], 0, .95), cur[3] + cur[1] * z[2]
+            c2 = kepler_rss(*args, P2, e2, tp2)
+            k = c2.argmin()
+            if c2[k] < cur[0] * (1 - 1e-9):
+                cur = (c2[k], P2[k], e2[k], tp2[k])
+            else:
+                step *= .5
+            if step < 1e-5:
+                break
+        fits.append(cur)
+    c, P, e, tp = min(fits)
+    return P, e, tp, a0_of(kepler_rss(*args, P, e, tp, full=True)[1])[0], np.sqrt(c / (len(tr) - 12))
 
 
 def main() -> None:
