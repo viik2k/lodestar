@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 
 from gaia_dark.dr4 import DATA, KEEP4, RATIO_RV, RESULTS, SRC, T_DR4, _q, to_m2
-from gaia_dark.dr4_explore import cached
+from gaia_dark.dr4_explore import arm_b_input, cached
 from gaia_dark.m2 import triage
 
 COLS = ("source_id, gaia_black_hole_name, confidence_level, solution_type, special_solution_flag, "
@@ -34,7 +34,7 @@ def arm_b_stages(relax_plx: bool = False) -> pd.DataFrame:
     """The frozen triage, as dr4.arm_b runs it, on the cached input: every row with its tier or fail stage.
     relax_plx (exploratory, dr4_new.py): drop A2's DR3-calibrated parallax_over_error > 20000/P sub-cut,
     the only place triage reads parallax_over_error."""
-    n4 = pd.read_csv(DATA / "gaiadr4_armB.csv")
+    n4 = arm_b_input()
     d = to_m2(n4[n4.solution_type.isin(KEEP4)]).sort_values("f_Msun", ascending=False).reset_index(drop=True)
     if relax_plx:
         d["parallax_over_error"] = np.inf
