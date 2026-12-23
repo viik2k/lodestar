@@ -90,6 +90,7 @@ def features(tr: pd.DataFrame, plx: float, floor: float = FLOOR, seed: int = 0) 
     red = max(b.chi2 / dof, 1.0)  # rescale, so a badly fitting star gets no false precision
     ok = d[d.chi2 <= b.chi2 + D_CHI2 * red]
     f = (ok.a0 / np.maximum(ok.plx, plx / 2)) ** 3 / (ok.P / 365.25) ** 2
-    return dict(n=s.n, span=np.ptp(s.t), chi5=s.chi5 / max(s.n - 5, 1), chi12=b.chi2 / dof,
+    f95 = f[ok.chi2 <= b.chi2 + 2.71 * red].min()  # the one-sided 95 % version, for explore_overlap.py; not used by the rule
+    return dict(f_lo95=f95, n=s.n, span=np.ptp(s.t), chi5=s.chi5 / max(s.n - 5, 1), chi12=b.chi2 / dof,
                 sig=(s.chi5 - b.chi2) / red, f_lo=f.min(), f_hi=f.max(), P_best=b.P, P_lo=ok.P.min(), P_hi=ok.P.max(),
                 e_best=b.e, a0_best=b.a0, plx_fit=b.plx)
